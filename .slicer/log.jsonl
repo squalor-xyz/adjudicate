@@ -1008,3 +1008,24 @@
 {"when": "2026-12-10T12:47:53Z", "item": "S58", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
 {"when": "2026-12-10T12:47:53Z", "item": "S58", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:47:53Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-14T14:26:15Z", "item": "S57", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T14:26:19Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-14T14:26:19Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-14T14:26:19Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-14T14:26:19Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T14:26:19Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-14T14:26:19Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-14T14:26:19Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-14T14:26:19Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-14T14:26:19Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-14T14:26:20Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T14:26:20Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-14T14:26:20Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-14T14:26:20Z", "item": "S58", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-14T14:26:23Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T14:26:23Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T14:26:31Z", "item": "S57", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T14:26:31Z", "item": "S56", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T14:26:35Z", "item": "S56", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon"}
+{"when": "2026-12-14T14:26:35Z", "item": "S58", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon"}
+{"when": "2026-12-14T14:26:46Z", "item": "S57", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}

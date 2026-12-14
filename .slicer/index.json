@@ -4014,6 +4014,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon",
+        "at": "2026-12-14T14:26:35Z",
+        "note": "",
+        "digest": "sha256:280424cd7121dd044004e6c0d60e02160be6ee692e889a336ebebb5a7b08c74a"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -4038,7 +4044,7 @@
       "title": "Add an adj feedback command that takes the shared feedback entry",
       "short_title": "Add an adj feedback command that takes the shared feedback entry",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -4059,7 +4065,9 @@
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -4085,8 +4093,14 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon",
+        "at": "2026-12-14T14:26:35Z",
+        "note": "",
+        "digest": "sha256:dbdf6aed57fbf08ae0b32fce16d93c8200b502c258960bb979a87eb7d0bd4e43"
+      },
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,

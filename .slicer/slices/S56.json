@@ -10,7 +10,7 @@
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** reading git objects or branches that have no checked-out worktree (`git cat-file`, `ls-tree`); a base-branch setting or flag; the hint on any command other than `show` and `lint` (`decide`, `amend`, `supersede`, `narrow`, `check`); a new lint check, warning, JSON key or error code; changes to `adj ai` or the skill.",
   "sections": [
     {
       "heading": "Why",
@@ -18,23 +18,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/store/siblings.go` (share the worktree listing of `siblingFloor`; read the `branch` line in `parseWorktrees`; new sibling lookup by ID)\n- `internal/store/siblings_test.go`\n- `internal/commands/show.go` (`Show`: add the sibling hint to a not-found error)\n- `internal/lint/lint.go` (`Run`, the `dangling` closure: add the sibling hint to a `dangling-link` message)\n- `internal/lint/lint_test.go`\n- `internal/cli/show_list_test.go` (show text and JSON error with the hint)\n- `AGENTS.md` (the `adj show` and `adj lint` entries, and \"Store and config\" sibling paragraph)\n- `README.md` (`adj show ID [--json]` section)\n- `CHANGELOG.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Red first, each for the stated reason:\n- `TestParseWorktrees` (extend the table): a `branch refs/heads/main` line gives `Branch` \"main\"; a `detached` entry gives an empty branch. Fails today because `worktreeEntry` has no branch.\n- `TestSiblingsWithID` (new, `internal/store/siblings_test.go`, fake git as in `TestSiblingFloor`): one table over: a sibling whose store has the ID (hit with path and branch), two siblings that have it (both, in git's order), no sibling has it (none), git fails or root is not the top level (none, silently), this worktree itself is never a hit.\n- `TestShowNamesASiblingWorktreeThatHasTheRecord` (new, `internal/cli/show_list_test.go`): with a store whose git runner lists a sibling holding ID 7, `adj show 7` exits 1, stderr names the sibling path and its branch, and `adj show 7 --json` still prints the error object with code `not_found`. The CLI cannot inject git today; use the same seam the store tests use (an unexported runner reachable from the test, or a real-git setup with `requireGit` as in `siblings_integration_test.go`), whichever needs no new exported API.\n- `TestLintDanglingLinkNamesASibling` (new, `internal/lint/lint_test.go`): a `superseded_by` link to an ID that only a sibling has is still a `dangling-link` error, and its message names the sibling path and branch."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Decisions taken in this spec (routine, C32 standing rule; record each with `slicer catalog add --kind decision` and a one-line reason when you implement):\n- How adj learns the other branch: from sibling git worktrees only, reusing S43's two git calls (`rev-parse --show-toplevel`, `worktree list --porcelain`) and its 3 second deadline. No git object reads, no base-branch config, no new flag. This covers the reported case: ork slice worktrees live under the main checkout's `.worktrees/`, so main is a sibling worktree. A branch with no checked-out worktree is not searched (see the boundary).\n- `adj lint` adds no new check and no warning: a `dangling-link` stays an error and only its message gains the hint. Message text is not frozen in 1.x (CHANGELOG preamble), and no JSON key, error code or exit code changes.\n\nSteps (test-first; `. scripts/env.sh` before any go command):\n1. `parseWorktrees`: add `Branch string` to `worktreeEntry`, set from `branch refs/heads/NAME` (strip `refs/heads/`; keep any other ref as written); detached stays empty.\n2. Split the worktree walk out of `siblingFloor` into one helper that returns the sibling worktree paths and branches (same top-level guard, same skips: bare, gone, this worktree). `siblingFloor` keeps its behaviour and its tests unchanged.\n3. Add `func (s *Store) SiblingsWith(id int) []Sibling` (`Sibling{Path, Branch string}`): each sibling whose store (opened as `highestID` opens it; invalid config skips it) has a record file named with the ID (`Files`, names only, no lock, no record read). Never an error.\n4. `commands.Show`: when `st.Get` fails with `store.ErrNotFound`, call `SiblingsWith`; if there are hits, return the error wrapped so `errors.Is(err, store.ErrNotFound)` still holds, with text like `record not found: id 462; it exists in the worktree at PATH (branch main): merge that branch to read it`. List every hit; say `detached HEAD` when the branch is empty. No hit leaves the error as it is today. Exit code and JSON code (`not_found`) do not change.\n5. `lint.Run`: when a link is dangling, look the ID up with `SiblingsWith`, computing the sibling worktrees once per run (not once per link), and append the same hint to the message.\n6. Docs: AGENTS.md `adj show` and `adj lint` entries and the \"Store and config\" sibling paragraph; README `adj show` section; one CHANGELOG line under a `## Unreleased` heading above 1.0.0 (add the heading if it is missing), saying the not-found message and the dangling-link message now name a sibling worktree that has the record. Keep prose within 80 columns.\n7. Do not change `adj ai`, the skill, JSON shapes, `docs/json.md` or the contract."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- In a worktree whose store lacks record N while a sibling worktree of the same repository has it, adj show N exits 1 and its message names the sibling's path and branch; the JSON form keeps error code not_found.\n- With no sibling holding N, outside git, or below the git top level, adj show N prints exactly today's message.\n- adj lint reports a link to such an ID as dangling-link (still an error) with the same hint in its message.\n- No JSON key, error code, exit code, snippet or skill text changes.\n\n- `go test ./internal/store -run 'TestParseWorktrees|TestSiblingsWithID|TestSiblingFloor' -v` passes.\n- `go test ./internal/cli -run TestShowNamesASiblingWorktreeThatHasTheRecord -v` passes.\n- `go test ./internal/lint -run TestLintDanglingLinkNamesASibling -v` passes.\n- `go test ./...` passes.\n- `go vet ./...` prints nothing.\n- `gofmt -l cmd internal` prints nothing.\n- `go build -o .cache/bin/adj ./cmd/adj` succeeds.\n- `.cache/bin/adj lint --root .` exits 0.\n- `slicer check --root .` passes."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "Worktree `.worktrees/s56` on branch `s56`. Commit on that branch after `VERDICT: PASS`; no push, no tag, no AI attribution."
     }
   ],
   "notes": []

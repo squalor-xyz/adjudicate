@@ -1102,8 +1102,8 @@ Release 1.0
 | 13 | [S48](slices/S48.md) | userconfig Save safety | S | 1 | userconfig | S38 review lows (2026-10-18), formerly in S40 | later |
 | 14 | [S49](slices/S49.md) | Lock release at process death test | S | 1 | store | S36 and S37 reviews (2026-10-18), formerly in S40 | later |
 | 15 | [S56](slices/S56.md) | Record on another branch | S | 2 |  | 2026-11-18, ork run ork-20261118-120855-7418 (ork slice S405, gate role, tool feedback): in the S405 worktree, `adj show 462` printed `record not found: id 462` while the worktree's docs and the UI pass cited adj 462 as decided. Record 462 had been decided on the base branch (main) after the worktree branched, so the worktree's store did not have it yet. Filed from ork S430 (retired there: adj changes belong in this repo). | — |
-| 16 | S57 | Add an adj feedback command that takes the shared feedback entry | S | - |  |  | — |
-| 17 | [S58](slices/S58.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones |  | - |  |  | — |
+| 16 | [S57](slices/S57.md) | Add an adj feedback command that takes the shared feedback entry | S `[needs-owner]` | - |  |  | — |
+| 17 | [S58](slices/S58.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | - |  |  | — |
 
 ---
 
