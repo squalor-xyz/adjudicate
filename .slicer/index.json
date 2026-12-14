@@ -4063,6 +4063,12 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon",
+        "at": "2026-12-14T14:31:45Z",
+        "note": "",
+        "digest": "sha256:8afb099aadc47a8da06160579f509979fcbc359950c0f03678f027dde46482fa"
+      },
       "fields": {
         "size": "S",
         "flags": [
