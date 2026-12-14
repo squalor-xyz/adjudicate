@@ -1005,3 +1005,6 @@
 {"when": "2026-11-18T15:29:18Z", "item": "S56", "action": "add", "from": "", "to": "open", "note": "Say a record exists on another branch instead of plain not found"}
 {"when": "2026-11-30T04:02:54Z", "item": "S57", "action": "add", "from": "", "to": "open", "note": "Add an adj feedback command that takes the shared feedback entry"}
 {"when": "2026-11-30T04:02:54Z", "item": "S57", "action": "note", "from": "", "to": "", "note": "adj has no way to receive feedback. Friction with adj today ", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:47:53Z", "item": "S58", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
+{"when": "2026-12-10T12:47:53Z", "item": "S58", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:47:53Z", "item": "S58", "action": "edit", "from": "", "to": "", "note": "Why"}
