@@ -4060,6 +4060,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5f404705-02a2-4dfa-9af1-d2f63d133527",
+          "kind": "",
+          "text": "**2026-12-14** — Owner decision (Jon, 2026-12-14, session question): feedback log is A, a local untracked .adj-feedback.jsonl like slicer's.",
+          "created_at": "2026-12-14T14:32:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
