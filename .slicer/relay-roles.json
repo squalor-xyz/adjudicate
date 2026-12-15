@@ -2,6 +2,24 @@
   "version": 3,
   "rows": [
     {
+      "id": "r11",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": true
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
+    },
+    {
       "id": "r9",
       "role": "implementer",
       "when": {
@@ -16,8 +34,8 @@
       "agent": "Codex",
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
-      "reasoning": "medium",
-      "note": "first choice per sliver; after 2 gate fails: haiku high (u8) (owner 2026-12-07)"
+      "reasoning": "high",
+      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r10",
@@ -35,25 +53,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "when terra is out; after 2 gate fails: haiku high (u8). Proposed: first for slivers of a well-specified S/1, S/2 or M/1 parent (owner 2026-12-07)"
-    },
-    {
-      "id": "r11",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": true
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "after 2 gate fails: sonnet high (u8) (owner 2026-12-07)"
+      "note": "local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r12",
@@ -71,43 +71,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07)"
-    },
-    {
-      "id": "r13",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "medium",
-      "note": "first choice per split part; after 2 gate fails: haiku high (u8) (owner 2026-12-07)"
-    },
-    {
-      "id": "r14",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "codex-local",
-      "vendor": "Local",
-      "model": "qwen3.6-35b-a3b",
-      "reasoning": "low",
-      "note": "when terra is out; after 2 gate fails: haiku high (u8). Proposed: first for slivers of a well-specified S/1, S/2 or M/1 parent (owner 2026-12-07)"
+      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
     },
     {
       "id": "r15",
@@ -125,7 +89,43 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "after 2 gate fails: sonnet high (u8) (owner 2026-12-07)"
+      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
+    },
+    {
+      "id": "r13",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "reasoning": "high",
+      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
+    },
+    {
+      "id": "r14",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "codex-local",
+      "vendor": "Local",
+      "model": "qwen3.6-35b-a3b",
+      "reasoning": "low",
+      "note": "local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r16",
@@ -143,7 +143,25 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07)"
+      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
+    },
+    {
+      "id": "r26",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14)"
     },
     {
       "id": "r17",
@@ -166,7 +184,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "first choice for a well-specified S/1 or S/2 whole slice, when slivering is impossible (u6) (owner 2026-12-07)"
+      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r18",
@@ -188,29 +206,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "first choice for a well-specified M/1 whole slice, when slivering is impossible (u6) (owner 2026-12-07)"
-    },
-    {
-      "id": "r19",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S"
-        ],
-        "effort": [
-          1
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": true,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "S/1 after local (owner 2026-12-07)"
+      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r20",
@@ -234,7 +230,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
       "reasoning": "high",
-      "note": "S or M at effort 1-2, ahead of sol (owner 2026-12-07)"
+      "note": "S or M, effort 1-2; ahead of sol (owner 2026-12-14)"
     },
     {
       "id": "r21",
@@ -258,7 +254,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "S or M at effort 1-2 (owner 2026-12-07); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it"
+      "note": "S/M, effort 1-2; after terra; Codex sandbox cannot bind Unix sockets, rerun socket tests outside it (owner 2026-12-14)"
     },
     {
       "id": "r22",
@@ -280,7 +276,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "S/3 (owner 2026-12-07)"
+      "note": "S, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r23",
@@ -302,7 +298,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "high",
-      "note": "M/3 (owner 2026-12-07)"
+      "note": "M, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r24",
@@ -325,7 +321,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "L at effort 1-2 (owner 2026-12-07)"
+      "note": "L, effort 1-2 (owner 2026-12-14)"
     },
     {
       "id": "r25",
@@ -347,25 +343,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "high",
-      "note": "L/3 (owner 2026-12-07)"
-    },
-    {
-      "id": "r26",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": true,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "first Claude choice for a well-specified whole slice of any size (most slices carry no size/effort); after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku)"
+      "note": "L, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r27",
@@ -383,7 +361,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "fallback for every whole slice (owner 2026-12-07)"
+      "note": "fallback for every whole slice (owner 2026-12-14)"
     },
     {
       "id": "r28",
@@ -403,7 +381,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "effort 3 last resort, after sonnet high (owner 2026-12-07)"
+      "note": "effort 3 last resort, after sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r29",
@@ -421,7 +399,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "every slice; no high rows (owner 2026-12-07)"
+      "note": "every slice (owner 2026-12-14)"
     },
     {
       "id": "r30",
@@ -439,7 +417,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "UI pass, only for a slice that touches the UI (rule u10); no escalation row (owner 2026-12-07)"
+      "note": "UI pass, only for a slice that touches the UI (u10) (owner 2026-12-14)"
     },
     {
       "id": "r31",
@@ -457,7 +435,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "medium",
-      "note": "Spec check row (rule u11) (owner 2026-12-07)"
+      "note": "spec check (u11); not a reviewer fallback (owner 2026-12-14)"
     },
     {
       "id": "r32",
@@ -475,7 +453,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "low",
-      "note": ""
+      "note": "1st choice (owner 2026-12-14)"
     },
     {
       "id": "r33",
@@ -493,7 +471,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "fallback (owner 2026-12-07)"
+      "note": "fallback (owner 2026-12-14)"
     },
     {
       "id": "r34",
@@ -513,7 +491,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "high",
-      "note": "size L only"
+      "note": "size L only (owner 2026-12-14)"
     },
     {
       "id": "r35",
@@ -531,7 +509,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "medium",
-      "note": "the outer session the owner talks to orchestrates; ork's engine spawns roles itself; the owner may change its model (owner 2026-12-07)"
+      "note": "the outer session; ork spawns roles itself (owner 2026-12-14)"
     }
   ],
   "rules": [
@@ -553,7 +531,7 @@
     },
     {
       "id": "u10",
-      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Propose slivers for every eligible slice; a well-specified size S effort 1 slice is always slivered, so the local model gets less at once (owner 2026-12-07). Whole-slice rows apply when slivering is impossible."
+      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen."
     },
     {
       "id": "u11",
@@ -561,7 +539,7 @@
     },
     {
       "id": "u12",
-      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down: codex-local to haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-07; ork support proposed)."
+      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed)."
     },
     {
       "id": "u13",
