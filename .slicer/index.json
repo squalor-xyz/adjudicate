@@ -4009,10 +4009,25 @@
       "id": "S56",
       "title": "Say a record exists on another branch instead of plain not found",
       "short_title": "Record on another branch",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2640ac6a-fa87-4b83-87fe-5b8305007b04",
+          "kind": "",
+          "text": "**2026-12-15** — S56 reports detached and multiple sibling worktrees with actionable, correctly scoped merge advice.",
+          "created_at": "2026-12-15T04:45:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "Jon",
@@ -4036,7 +4051,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -4143,7 +4158,7 @@
   "goals": "adjudicate is a small CLI (`adj`) with a plain-text store that records project decisions as a loop: an agent asks, the owner decides in batches, and every later agent reads the decision. The goal and non-goal records below come from PROJECT.md; the owner's decisions on its open questions are catalog records C23-C33, and they override PROJECT.md where it differs (name, runtime, record format, license).",
   "non_goals": "",
   "catalog": {
-    "next_id": 261,
+    "next_id": 263,
     "id_prefix": "C",
     "id_width": 2,
     "records": [
@@ -6483,6 +6498,24 @@
         "kind": "decision",
         "title": "S55: a store path that exists but is not a directory is an error in store.scan",
         "body": "Detection: when os.ReadDir fails with fs.ErrNotExist, os.Stat the path; if it exists and is not a directory, return a plain error naming it (code io, not invalid_config); a missing path stays an empty store. Placed in Store.scan, the one reader behind List, Get, Update, Files, Create, Renumber and the lint path; sibling scans (highestID) already ignore a scan error, so a sibling with such a store is still skipped. Reason: Windows reports ReadDir on a file as not-exist, so the error shape cannot be trusted; Stat is the same on every system. A readDir field on Store is the test seam.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C261",
+        "kind": "decision",
+        "title": "Find missing records in sibling worktrees",
+        "body": "Reuse the existing bounded sibling worktree discovery to identify checked out branches without reading git objects.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C262",
+        "kind": "decision",
+        "title": "Keep dangling sibling links as lint errors",
+        "body": "The local link remains dangling, so only its message gains a sibling hint and the JSON contract stays unchanged.",
         "status": "active",
         "reason": "",
         "successor": ""

@@ -151,6 +151,8 @@ func Run(st *store.Store, root string) ([]Finding, error) {
 		return nil, err
 	}
 	var out []Finding
+	var siblings []store.Sibling
+	siblingsLoaded := false
 	add := func(id int, file string, sev Severity, check, format string, args ...any) {
 		out = append(out, Finding{ID: id, File: file, Severity: sev, Check: check, Message: fmt.Sprintf(format, args...)})
 	}
@@ -218,7 +220,12 @@ func Run(st *store.Store, root string) ([]Finding, error) {
 			case link == p.id:
 				add(p.id, p.file, SeverityError, CheckFields, "%s: %d is not another record's id", name, link)
 			case !exists[link]:
-				add(p.id, p.file, SeverityError, CheckDanglingLink, "%s %d names no record", name, link)
+				if !siblingsLoaded {
+					siblings = st.Siblings()
+					siblingsLoaded = true
+				}
+				hint := store.SiblingHint(store.SiblingsContaining(siblings, link))
+				add(p.id, p.file, SeverityError, CheckDanglingLink, "%s %d names no record%s", name, link, hint)
 			}
 		}
 		for _, link := range r.Supersedes {

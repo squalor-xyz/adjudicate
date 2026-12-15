@@ -341,6 +341,9 @@ the owner amends a decided record, its rationale included. This is guidance
 
 Prints one record: its fields and history. With `--json` it prints the record
 as a JSON object.
+If the ID is missing locally but exists in a sibling Git worktree, the error
+names that worktree and its branch so it can be merged. Detached worktrees are
+identified as such; branches without a checked-out worktree are not searched.
 
 ### `adj list [flags]`
 

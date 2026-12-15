@@ -4,6 +4,7 @@ package lint_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -13,6 +14,65 @@ import (
 	"github.com/squalor-xyz/adjudicate/internal/lint"
 	"github.com/squalor-xyz/adjudicate/internal/store"
 )
+
+func TestLintDanglingLinkNamesASibling(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git unavailable")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(home, "no-gitconfig"))
+	base := filepath.Join(t.TempDir(), "s56-main-checkout")
+	if err := os.Mkdir(base, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	git := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", base, "-c", "user.name=Test", "-c", "user.email=test@example.invalid"}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git: %v: %s", err, out)
+		}
+	}
+	git("init", "-q", "-b", "main")
+	git("commit", "-q", "--allow-empty", "-m", "initial")
+	root := filepath.Join(t.TempDir(), "sibling")
+	git("worktree", "add", "-q", "-b", "slice", root)
+	for _, dir := range []string{base, root} {
+		if err := os.Mkdir(filepath.Join(dir, "decisions"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(base, "decisions", "0008-target.md"), []byte("target"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join("testdata", "dangling-links", "decisions", "0002-second.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "decisions", "0002-second.md"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, err := store.Open(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	findings, err := lint.Run(st, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range findings {
+		if f.Check == lint.CheckDanglingLink && f.Severity == lint.SeverityError && strings.Contains(f.Message, "superseded_by 8") {
+			if !strings.Contains(f.Message, "s56-main-checkout (branch main)") {
+				t.Errorf("dangling message = %q", f.Message)
+			}
+			return
+		}
+	}
+	t.Fatalf("no dangling-link error: %+v", findings)
+}
 
 // open opens the fixture store testdata/<name>.
 func open(t *testing.T, name string) (*store.Store, string) {

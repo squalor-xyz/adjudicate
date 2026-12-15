@@ -101,18 +101,18 @@ func TestParseWorktrees(t *testing.T) {
 			"worktree /repo\n" + head + "branch refs/heads/main\n\n" +
 				"worktree /repo-wt/a\n" + head + "branch refs/heads/a\n\n" +
 				"worktree /repo-wt/b\n" + head + "branch refs/heads/b\n\n",
-			[]worktreeEntry{{Path: "/repo"}, {Path: "/repo-wt/a"}, {Path: "/repo-wt/b"}},
+			[]worktreeEntry{{Path: "/repo", Branch: "main"}, {Path: "/repo-wt/a", Branch: "a"}, {Path: "/repo-wt/b", Branch: "b"}},
 		},
 		{
 			"a bare entry",
 			"worktree /srv/repo.git\nbare\n\nworktree /srv/wt\n" + head + "branch refs/heads/a\n\n",
-			[]worktreeEntry{{Path: "/srv/repo.git", Bare: true}, {Path: "/srv/wt"}},
+			[]worktreeEntry{{Path: "/srv/repo.git", Bare: true}, {Path: "/srv/wt", Branch: "a"}},
 		},
 		{
 			"a prunable entry, with its reason",
 			"worktree /repo\n" + head + "branch refs/heads/main\n\n" +
 				"worktree /gone\n" + head + "detached\nprunable gitdir file points to non-existent location\n\n",
-			[]worktreeEntry{{Path: "/repo"}, {Path: "/gone", Prunable: true}},
+			[]worktreeEntry{{Path: "/repo", Branch: "main"}, {Path: "/gone", Prunable: true}},
 		},
 		{
 			"a prunable entry without a reason",
@@ -122,37 +122,37 @@ func TestParseWorktrees(t *testing.T) {
 		{
 			"detached and locked entries",
 			"worktree /a\n" + head + "detached\n\nworktree /b\n" + head + "branch refs/heads/b\nlocked\n\nworktree /c\n" + head + "detached\nlocked in use\n\n",
-			[]worktreeEntry{{Path: "/a"}, {Path: "/b"}, {Path: "/c"}},
+			[]worktreeEntry{{Path: "/a"}, {Path: "/b", Branch: "b"}, {Path: "/c"}},
 		},
 		{
 			"Windows paths with forward slashes and a drive letter",
 			"worktree C:/Users/me/repo\n" + head + "branch refs/heads/main\n\nworktree D:/work trees/wt\n" + head + "branch refs/heads/a\n\n",
-			[]worktreeEntry{{Path: "C:/Users/me/repo"}, {Path: "D:/work trees/wt"}},
+			[]worktreeEntry{{Path: "C:/Users/me/repo", Branch: "main"}, {Path: "D:/work trees/wt", Branch: "a"}},
 		},
 		{
 			"CRLF line ends",
 			"worktree C:/r\r\n" + head + "branch refs/heads/main\r\n\r\nworktree C:/w\r\n" + head + "bare\r\n\r\n",
-			[]worktreeEntry{{Path: "C:/r"}, {Path: "C:/w", Bare: true}},
+			[]worktreeEntry{{Path: "C:/r", Branch: "main"}, {Path: "C:/w", Bare: true}},
 		},
 		{
 			"no trailing blank line",
 			"worktree /a\n" + head + "branch refs/heads/a\n\nworktree /b\n" + head + "branch refs/heads/b",
-			[]worktreeEntry{{Path: "/a"}, {Path: "/b"}},
+			[]worktreeEntry{{Path: "/a", Branch: "a"}, {Path: "/b", Branch: "b"}},
 		},
 		{
 			"several trailing blank lines",
 			"worktree /a\n" + head + "branch refs/heads/a\n\n\n\n",
-			[]worktreeEntry{{Path: "/a"}},
+			[]worktreeEntry{{Path: "/a", Branch: "a"}},
 		},
 		{
 			"a path git quotes",
 			"worktree \"/tmp/caf\\303\\251\"\n" + head + "branch refs/heads/a\n\n",
-			[]worktreeEntry{{Path: "/tmp/café"}},
+			[]worktreeEntry{{Path: "/tmp/café", Branch: "a"}},
 		},
 		{
 			"a marker word inside a path is not a marker",
 			"worktree /srv/bare\n" + head + "branch refs/heads/bare\n\n",
-			[]worktreeEntry{{Path: "/srv/bare"}},
+			[]worktreeEntry{{Path: "/srv/bare", Branch: "bare"}},
 		},
 	}
 	for _, tt := range tests {
@@ -160,6 +160,57 @@ func TestParseWorktrees(t *testing.T) {
 			got := parseWorktrees(tt.out)
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("parseWorktrees =\n%+v\nwant\n%+v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSiblingHint(t *testing.T) {
+	tests := []struct {
+		name     string
+		siblings []Sibling
+		want     string
+	}{
+		{"none", nil, ""},
+		{"branch", []Sibling{{Path: "/main", Branch: "main"}}, "; it exists in the worktree at /main (branch main): merge that branch to read it"},
+		{"detached", []Sibling{{Path: "/det"}}, "; it exists in the worktree at /det (detached HEAD): merge that commit to read it"},
+		{"several", []Sibling{{Path: "/main", Branch: "main"}, {Path: "/det"}}, "; it exists in the worktrees at /main (branch main), /det (detached HEAD): merge one of them to read it"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := SiblingHint(tt.siblings); got != tt.want {
+				t.Errorf("SiblingHint = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSiblingsWithID(t *testing.T) {
+	root := siblingWith(t, 7)
+	a := siblingWith(t, 7)
+	b := siblingWith(t, 7)
+	empty := siblingWith(t, 8)
+	tests := []struct {
+		name string
+		list string
+		top  string
+		err  error
+		want []Sibling
+	}{
+		{"one", porcelainEntry(root) + porcelainEntry(a), root, nil, []Sibling{{Path: a, Branch: "x"}}},
+		{"two", porcelainEntry(root) + porcelainEntry(b) + porcelainEntry(a), root, nil, []Sibling{{Path: b, Branch: "x"}, {Path: a, Branch: "x"}}},
+		{"none", porcelainEntry(root) + porcelainEntry(empty), root, nil, nil},
+		{"git failure", "", root, errors.New("git failed"), nil},
+		{"not top", porcelainEntry(root) + porcelainEntry(a), a, nil, nil},
+		{"self", porcelainEntry(root), root, nil, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := &fakeGit{top: gitPath(tt.top), worktrees: tt.list, err: tt.err}
+			s := mustOpen(t, root)
+			s.git = g.run
+			if got := s.SiblingsWith(7); !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("SiblingsWith(7) = %+v, want %+v", got, tt.want)
 			}
 		})
 	}

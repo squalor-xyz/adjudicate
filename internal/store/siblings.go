@@ -4,6 +4,7 @@ package store
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -49,33 +50,47 @@ func runGit(ctx context.Context, root string, args ...string) (string, error) {
 // Only file names are read, as Create reads them, and the sibling's lock is
 // not taken: an ask running in a sibling at the same moment can still collide.
 func siblingFloor(root string, run gitRunner) int {
-	if root == "" || run == nil {
+	highest := 0
+	for _, w := range siblingWorktrees(root, run) {
+		highest = max(highest, highestID(w.Path))
+	}
+	if highest == 0 {
 		return 0
+	}
+	return highest + 1
+}
+
+// Sibling identifies a checked-out worktree and its branch.
+type Sibling struct{ Path, Branch string }
+
+func siblingWorktrees(root string, run gitRunner) []Sibling {
+	if root == "" || run == nil {
+		return nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), siblingGitTimeout)
 	defer cancel()
 
 	out, err := run(ctx, root, "rev-parse", "--show-toplevel")
 	if err != nil {
-		return 0
+		return nil
 	}
 	// Git prints forward slashes on Windows, and the root may be spelled
 	// differently (a symbolic link, a short name, another case): compare the
 	// two as directories.
 	top, err := os.Stat(filepath.FromSlash(strings.TrimRight(out, "\r\n")))
 	if err != nil {
-		return 0
+		return nil
 	}
 	here, err := os.Stat(root)
 	if err != nil || !os.SameFile(top, here) {
-		return 0
+		return nil
 	}
 
 	out, err = run(ctx, root, "worktree", "list", "--porcelain")
 	if err != nil {
-		return 0
+		return nil
 	}
-	highest := 0
+	var siblings []Sibling
 	for _, w := range parseWorktrees(out) {
 		if w.Bare {
 			continue
@@ -84,12 +99,65 @@ func siblingFloor(root string, run gitRunner) int {
 		if fi, err := os.Stat(path); err != nil || os.SameFile(fi, here) {
 			continue // gone (a prunable entry), or this worktree
 		}
-		highest = max(highest, highestID(path))
+		siblings = append(siblings, Sibling{Path: path, Branch: w.Branch})
 	}
-	if highest == 0 {
-		return 0
+	return siblings
+}
+
+// Siblings lists eligible sibling worktrees, silently ignoring git failures.
+func (s *Store) Siblings() []Sibling {
+	run := s.git
+	if run == nil {
+		run = runGit
 	}
-	return highest + 1
+	return siblingWorktrees(s.root, run)
+}
+
+// SiblingsWith finds record file names in sibling stores.
+func (s *Store) SiblingsWith(id int) []Sibling { return SiblingsContaining(s.Siblings(), id) }
+
+// SiblingsContaining filters a previously obtained list of worktrees by ID.
+func SiblingsContaining(siblings []Sibling, id int) []Sibling {
+	var hits []Sibling
+	for _, sibling := range siblings {
+		st, err := Open(sibling.Path)
+		if err != nil {
+			continue
+		}
+		files, err := st.Files()
+		if err != nil {
+			continue
+		}
+		for _, file := range files {
+			if file.ID == id {
+				hits = append(hits, sibling)
+				break
+			}
+		}
+	}
+	return hits
+}
+
+// SiblingHint describes every hit; an empty list yields no hint.
+func SiblingHint(siblings []Sibling) string {
+	var hints []string
+	for _, sibling := range siblings {
+		branch := "branch " + sibling.Branch
+		if sibling.Branch == "" {
+			branch = "detached HEAD"
+		}
+		hints = append(hints, fmt.Sprintf("%s (%s)", sibling.Path, branch))
+	}
+	if len(hints) == 0 {
+		return ""
+	}
+	if len(hints) > 1 {
+		return "; it exists in the worktrees at " + strings.Join(hints, ", ") + ": merge one of them to read it"
+	}
+	if siblings[0].Branch == "" {
+		return "; it exists in the worktree at " + hints[0] + ": merge that commit to read it"
+	}
+	return "; it exists in the worktree at " + strings.Join(hints, ", ") + ": merge that branch to read it"
 }
 
 // highestID returns the highest record ID in the store of the repo at root, or
@@ -111,6 +179,7 @@ func highestID(root string) int {
 // worktreeEntry is one worktree of `git worktree list --porcelain`.
 type worktreeEntry struct {
 	Path     string // as git prints it: forward slashes on Windows
+	Branch   string
 	Bare     bool
 	Prunable bool
 }
@@ -149,6 +218,8 @@ func parseWorktrees(out string) []worktreeEntry {
 			continue
 		}
 		switch {
+		case strings.HasPrefix(line, "branch "):
+			cur.Branch = strings.TrimPrefix(strings.TrimPrefix(line, "branch "), "refs/heads/")
 		case line == "bare":
 			cur.Bare = true
 		case line == "prunable" || strings.HasPrefix(line, "prunable "):

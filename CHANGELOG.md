@@ -13,6 +13,11 @@ would need a breaking release too. Message text and the order of `inbox
 a top-level key, never inside an option, the recommendation or a `narrowed_by`
 entry (see "Stability" in docs/json.md).
 
+## Unreleased
+
+- `adj show` not-found errors and `adj lint` dangling-link messages now name
+  sibling worktrees that hold the missing record.
+
 ## 1.0.0 - 2026-11-02
 
 The first stable release. It freezes the JSON shapes, the error codes and the

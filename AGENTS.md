@@ -277,7 +277,8 @@ objects. Every addition to a shape goes in the CHANGELOG.
 - `adj show ID [--json] [--root DIR]`: prints one record, each set field and
   the history; with `--json` it prints the record object (`docs/json.md`). A
   non-number or 0 ID, or an extra argument, exits 2; an unknown or duplicate
-  ID exits 1.
+  ID exits 1. A missing ID found in a sibling worktree names its path and
+  branch, suggesting a merge; detached worktrees are identified as such (S56).
 - `adj list [--status S] [--tag T]... [--ref REF]... [--key K] [--json]
   [--root DIR]`: lists records in ID order, one line each (ID, status, title);
   with `--json` it prints `{"records": [...]}` (`docs/json.md`). Every filter
@@ -418,7 +419,7 @@ objects. Every addition to a shape goes in the CHANGELOG.
   C26, C152), `renumber-leftover` (the stale old file of an interrupted `adj
   renumber`, C156, C163), `dangling-link` (`supersedes`, `superseded_by`,
   `narrowed_by` or `narrows` names an ID no file has; a link listed twice is
-  reported once), `supersede-state`
+  reported once, with a sibling worktree hint when available), `supersede-state`
   (`superseded_by` on a record that is not superseded), `supersede-cycle` (a
   loop of supersede links; one finding per record in it, naming only records
   that have a file), `narrow-state` (S51: `narrowed_by` or `narrows` on a record
@@ -722,6 +723,8 @@ objects. Every addition to a shape goes in the CHANGELOG.
   write. Git missing, failing, not the top level, or slower than 3 seconds (both
   calls share the deadline) gives floor 0, silently: behaviour is then what it
   was. `Store.git` is the injectable runner (`runGit` in production);
+  `show` and `lint` use the same worktree discovery for missing record hints;
+  they inspect file names only and never search unchecked-out branches (S56).
   `Store.validated` is a test hook that sees the ID each pre-check gives a move.
   Clones, other machines and two asks at the same moment in two worktrees still
   collide, and `adj lint` and `adj renumber` handle that. Tests in `.cache/tmp`

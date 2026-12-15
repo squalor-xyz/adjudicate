@@ -5,6 +5,7 @@ package cli
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -13,6 +14,51 @@ import (
 
 	"github.com/squalor-xyz/adjudicate/internal/store"
 )
+
+func TestShowNamesASiblingWorktreeThatHasTheRecord(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git unavailable")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(home, "no-gitconfig"))
+	base := filepath.Join(t.TempDir(), "s56-main-checkout")
+	if err := os.Mkdir(base, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	git := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", base, "-c", "user.name=Test", "-c", "user.email=test@example.invalid"}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git: %v: %s", err, out)
+		}
+	}
+	git("init", "-q", "-b", "main")
+	git("commit", "-q", "--allow-empty", "-m", "initial")
+	sibling := filepath.Join(t.TempDir(), "sibling")
+	git("worktree", "add", "-q", "-b", "slice", sibling)
+	if r := run(testEnv(sibling), "", "init"); r.code != 0 {
+		t.Fatal(r.stderr)
+	}
+	if err := os.Mkdir(filepath.Join(base, "decisions"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(base, "decisions", "0007-test.md"), []byte("record"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"show", "7"}, {"show", "7", "--json"}} {
+		r := run(testEnv(sibling), "", args...)
+		if r.code != 1 || !strings.Contains(r.stderr, "s56-main-checkout (branch main)") {
+			t.Errorf("%v: exit %d stderr %q", args, r.code, r.stderr)
+		}
+		if len(args) == 3 && !strings.Contains(r.stdout, `"code": "not_found"`) {
+			t.Errorf("JSON = %q", r.stdout)
+		}
+	}
+}
 
 // seedStore makes a fresh repo with four records, through the CLI:
 //
