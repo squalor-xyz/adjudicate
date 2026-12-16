@@ -22,7 +22,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "None: this child only removes tests. Each cut test's behaviour stays verified by the covering test named in Implement."
+      "body": "No test fails first: this child only removes tests or parts of tests. Each cut's behaviour stays verified by the covering test named in Implement.\n\n- `TestNextID` and `TestSiblingFloor` (`internal/store`) are covering tests; they stay unchanged and still pass."
     },
     {
       "heading": "Implement",
