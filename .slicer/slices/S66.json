@@ -1,0 +1,39 @@
+{
+  "id": "S66",
+  "title": "go: allow `go tool cover -func` in the implementer's allowed forms, or name it as ork-only in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on go in ork run ork-20261216-205132-b7afdd3b, project adjudicate, item S60:\n\nallow `go tool cover -func` in the implementer's allowed forms, or name it as ork-only in the brief\n\nEvidence: `go -C .../S60 tool cover -func=...` was denied with \"This command requires approval\", so the per-function coverage check could not be run by the implementer"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
