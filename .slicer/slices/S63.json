@@ -1,0 +1,41 @@
+{
+  "id": "S63",
+  "title": "Cut tests: internal/render",
+  "lead": [
+    "Child of S58: cut or merge the internal/render tests listed here, each with its covering test (file and function)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "No non-test Go change. Test files in internal/render only. No change to AGENTS.md, PROJECT.md or the slicer records outside this child's sections. No commit.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S58 audit (round 2) decided each cut and named its covering test. The S58 gate (round 2) asked for each cover to be re-read. In fix round 2 every cover named here was read on both sides; the cut stays where the cover checks the same thing."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/render/*_test.go` (candidates named in Implement)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None: this child only removes or merges tests. Each cut's behaviour stays verified by the covering test named in Implement."
+    },
+    {
+      "heading": "Implement",
+      "body": "Test-only cuts and merges in `internal/render` (every test file read in the S58 audit, round 2). Each cut names its covering test (file, function and line). Each cover was read on both sides in fix round 2 (S58 gate findings).\n\nCuts:\n- `render_test.go` TestRecordTextOmitsUnsetFields (L89): duplicate; covered by `internal/cli/show_list_test.go` TestShowPrintsEveryFieldAndHistory (L132). Its second case (record 2, decided, L159) compares the whole `show` output exactly, and that text has no `Asked by`, `Context`, `Recommendation` or `Reasoning` line, so the omission of unset fields is checked there.\n- `context_test.go` TestContextTextMatchesTheGoldenFile (L52) and TestContextJSONMatchesTheGoldenFile: duplicate; covered by `internal/cli/context_test.go` TestContextOutputMatchesTheGoldenFiles (L146). That test runs the CLI, which uses these renderers, and compares its output with the same `testdata/context.md` and `testdata/context.json`. Remove the helpers `contextRecords()` and `golden()` if nothing else in the package uses them after the cut.\n- `inbox_test.go` TestInboxTextShowsRefs (L117): duplicate; covered by `internal/cli/inbox_ref_test.go` TestInboxRefTextShowsFullBlock (L128), which checks the `Refs:` line (joined with \", \") in the inbox text output.\n\nMerge:\n- `render_test.go` TestRecordTextDropsAllTrailingLineBreaksOfAField and TestRecordTextDropsTrailingLineBreaksOfOptionsAndHistory: MERGE into one table test (keep the first's name), one row per place a trailing line break can sit (a field, an option, a history note), then remove the second.\n\nKeep (decided; do not cut): `check_test.go` TestCheckJSON (L136); `narrow_test.go` TestContextJSONCarriesNarrowing (L78; the cover for the narrow JSON cut in S59) and the other two narrow tests in that file; `render_test.go` (other tests); `check_test.go` (other tests); `inbox_test.go` TestInboxText; `recommend_text_test.go`; `error_test.go`; `amend_test.go` TestRecordTextShowsTheOldTextOfAnAmend (L17; the cover for the amend cut in S59)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `go test ./internal/render/...` passes after the cuts and merge.\n- `go test ./...` passes.\n- `go vet ./...` prints nothing.\n- `gofmt -l cmd internal` prints nothing.\n- `go test -coverprofile .cache/cover-before.out ./internal/render/...` on the base, then `go test -coverprofile .cache/cover-after.out ./internal/render/...` after; `go tool cover -func .cache/cover-after.out` is compared with the base, and every function that lost coverage has a reason in the report."
+    },
+    {
+      "heading": "Git",
+      "body": "Part of S58: test-file changes on branch S58 in .worktrees/S58. This child does not commit; ork commits with S58 after the gate passes. No push, no tag, no AI attribution."
+    }
+  ],
+  "notes": []
+}

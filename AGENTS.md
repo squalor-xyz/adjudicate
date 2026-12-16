@@ -780,7 +780,11 @@ Never run `go env -w`; it writes outside the repo. Do not add a Makefile.
   under `.cache/tmp`, inside this repo, so a CLI test passes an explicit root
   (`cli.Env.Root`) and fails on any use of the real working directory; a test
   of root discovery bounds the walk with `cli.Env.Stop`. No test calls
-  `os.Chdir`.
+  `os.Chdir`. Add a test only when it guards a behaviour that no test at
+  another level already verifies (a unit test below it, or a CLI or
+  round-trip test above it). Keep every test that definitively prevents
+  breakage or bad behaviour; a test that is questionable or repeats another
+  level's check is cut (ork adj 1116).
 - User config tests inject `Getenv` with XDG_CONFIG_HOME/HOME pointing into
   worktree temp dirs; never touch the real home or user config.
 - Only the owner makes the decide transition (`adj decide`, C27), the
