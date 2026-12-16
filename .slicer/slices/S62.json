@@ -34,7 +34,7 @@
     },
     {
       "heading": "Git",
-      "body": "Part of S58: test-file changes on branch S58 in .worktrees/S58. This child does not commit; ork commits with S58 after the gate passes. No push, no tag, no AI attribution."
+      "body": "Own branch `S62` in `.worktrees/S62` (S58 is done and landed). Role agents do not commit; ork commits and lands after the gate passes. No tag, no AI attribution."
     }
   ],
   "notes": []
