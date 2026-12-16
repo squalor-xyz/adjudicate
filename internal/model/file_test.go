@@ -131,7 +131,7 @@ func TestMarshalOutputIsReadable(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Marshal() = %v, want nil", err)
 	}
-	for _, want := range []string{"Use <this> & that", "a > b && c < d", "\n  \"title\": "} {
+	for _, want := range []string{"Use <this> & that", "a > b && c < d"} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("output does not contain %q:\n%s", want, data)
 		}

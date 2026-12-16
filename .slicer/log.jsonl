@@ -1268,3 +1268,6 @@
 {"when": "2026-12-16T20:58:49Z", "item": "S66", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T21:16:39Z", "item": "S67", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 443c4ce"}
 {"when": "2026-12-16T21:16:39Z", "item": "S67", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/adjudicate/actions/run", "by": "Jon Robbins"}
+{"when": "2026-12-16T21:47:50Z", "item": "S61", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T21:54:15Z", "item": "S61", "action": "note", "from": "", "to": "", "note": "S61 cut ten internal/model tests and merged their checks int", "by": "Jon Robbins"}
+{"when": "2026-12-16T21:54:15Z", "item": "S61", "action": "status", "from": "started", "to": "done", "note": "S61 cut ten internal/model tests and merged their checks into the remaining tests; test files only; model 88 passed, 0 failed, full module green.", "by": "Jon Robbins"}

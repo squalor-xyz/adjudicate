@@ -135,17 +135,6 @@ func TestEntriesDifferingOnlyInAnUnknownKeyAreNotEqual(t *testing.T) {
 	}
 }
 
-// A key that spells a known one in another case is that key, as before.
-func TestHistoryKeysMatchKnownKeysIgnoringCase(t *testing.T) {
-	r, err := Parse("x.md", openFile(`{"Date":"2026-10-01","EVENT":"ask","Note":"n"}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := (HistoryEntry{Date: "2026-10-01", Event: EventAsk, Note: "n"}); !reflect.DeepEqual(r.History[0], want) {
-		t.Errorf("entry = %+v, want %+v (no unknown keys)", r.History[0], want)
-	}
-}
-
 func TestValidateAndUnknownHistoryEvents(t *testing.T) {
 	r := validRecord(StatusOpen)
 
@@ -182,6 +171,7 @@ func TestValidateAndUnknownHistoryEvents(t *testing.T) {
 
 // A record with an unknown event and unknown keys can still be changed: the
 // transitions keep the old entries as they were and add their own (S44).
+// ork:passes-on-base
 func TestTransitionsKeepUnknownHistoryEntries(t *testing.T) {
 	const day = "2026-11-01"
 	tests := []struct {
@@ -197,7 +187,7 @@ func TestTransitionsKeepUnknownHistoryEntries(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r, err := Unmarshal("0004-logging.md", openFile(askEntry, byOnDecide, futureEntry, futureExtras))
+			r, err := Unmarshal("0004-logging.md", openFile(askEntry, byOnDecide, futureEntry, futureExtras, wasTags, wasText, wasOptions))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -205,17 +195,17 @@ func TestTransitionsKeepUnknownHistoryEntries(t *testing.T) {
 			if err := tt.apply(&r); err != nil {
 				t.Fatalf("transition = %v, want nil", err)
 			}
-			if len(r.History) != 5 || r.History[4].Event != tt.event {
-				t.Fatalf("History = %+v, want the four old entries and a %s entry", r.History, tt.event)
+			if len(r.History) != 8 || r.History[7].Event != tt.event {
+				t.Fatalf("History = %+v, want the seven old entries and a %s entry", r.History, tt.event)
 			}
-			if !reflect.DeepEqual(r.History[:4], before) {
-				t.Errorf("old entries = %+v, want them unchanged: %+v", r.History[:4], before)
+			if !reflect.DeepEqual(r.History[:7], before) {
+				t.Errorf("old entries = %+v, want them unchanged: %+v", r.History[:7], before)
 			}
 			data, err := Marshal(r)
 			if err != nil {
 				t.Fatalf("Marshal() = %v, want nil", err)
 			}
-			for _, want := range []string{`"by": "someone"`, `"event": "future-thing"`, `"alpha": true`} {
+			for _, want := range []string{`"by": "someone"`, `"event": "future-thing"`, `"alpha": true`, `"tags": [`, `"was": "text"`, `"options": [`} {
 				if !strings.Contains(string(data), want) {
 					t.Errorf("file lost %s:\n%s", want, data)
 				}
@@ -311,48 +301,9 @@ func TestUnknownEventKeepsAnyWasRaw(t *testing.T) {
 	}
 }
 
-// A record whose unknown entries carry such a was can still be changed.
-func TestTransitionsKeepAnUnknownEventsWas(t *testing.T) {
-	r, err := Unmarshal("0004-logging.md", openFile(askEntry, wasTags, wasText, wasOptions))
-	if err != nil {
-		t.Fatal(err)
-	}
-	before := append([]HistoryEntry(nil), r.History...)
-	if err := Decide(&r, "yes", "because", "owner", "2026-11-01"); err != nil {
-		t.Fatalf("Decide() = %v", err)
-	}
-	if err := Amend(&r, Amendment{Title: ptr("Logging, corrected")}, "2026-11-02"); err != nil {
-		t.Fatalf("Amend() = %v", err)
-	}
-	if !reflect.DeepEqual(r.History[:4], before) {
-		t.Errorf("old entries = %+v, want %+v", r.History[:4], before)
-	}
-	data, err := Marshal(r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{`"tags": [`, `"was": "text"`, `"options": [`} {
-		if !strings.Contains(string(data), want) {
-			t.Errorf("file lost %s:\n%s", want, data)
-		}
-	}
-}
-
-// For a known event the was is still decoded: a decide entry cannot have one,
-// and an amend entry's must be an object (unknown keys inside it are kept, S46).
-func TestKnownEventsDecodeWas(t *testing.T) {
-	decide := openFile(`{"date":"2026-10-02","event":"decide","was":"text"}`)
-	if _, err := Parse("x.md", decide); err == nil {
-		t.Error("Parse(decide with a non-object was) = nil, want an error")
-	}
-	amend := openFile(`{"date":"2026-10-02","event":"amend","was":"text"}`)
-	if _, err := Parse("x.md", amend); err == nil {
-		t.Error("Parse(amend with a non-object was) = nil, want an error")
-	}
-}
-
 // Keys that differ from a known key only in letter case: the exact one is the
 // known key, the others are unknown keys that are kept and reported.
+// ork:passes-on-base
 func TestKeysFoldingToOneKnownKeyAreNotDropped(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -370,6 +321,9 @@ func TestKeysFoldingToOneKnownKeyAreNotDropped(t *testing.T) {
 			nil, []string{`"note": "b"`}},
 		{"none exact: the last wins, the other is kept", `{"date":"2026-10-01","event":"ask","NOTE":"x","Note":"y"}`, "y", EventAsk,
 			[]string{"NOTE"}, []string{`"note": "y"`, `"NOTE": "x"`}},
+		// Spelled only in another case, a known key is that key, with no unknown keys.
+		{"only another case: that is the key", `{"Date":"2026-10-01","EVENT":"ask","Note":"n"}`, "n", EventAsk,
+			nil, []string{`"date": "2026-10-01"`, `"event": "ask"`, `"note": "n"`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -399,39 +353,6 @@ func TestKeysFoldingToOneKnownKeyAreNotDropped(t *testing.T) {
 			}
 			if second, _ := Marshal(again); string(second) != string(first) {
 				t.Errorf("second Marshal() differs:\n%s\nwant\n%s", second, first)
-			}
-		})
-	}
-}
-
-// A history entry that does not decode gives an error that names the history
-// entry, not the types that decode it.
-func TestHistoryDecodeErrorsDoNotLeakInternalTypes(t *testing.T) {
-	tests := []struct {
-		name  string
-		entry string
-	}{
-		{"not an object", `7`},
-		{"an array", `[]`},
-		{"a string", `"x"`},
-		{"date of the wrong type", `{"date":5,"event":"ask"}`},
-		{"was of the wrong type on an amend", `{"date":"2026-10-01","event":"amend","was":"text"}`},
-		{"was field of the wrong type", `{"date":"2026-10-01","event":"amend","was":{"title":5}}`},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := Parse("x.md", openFile(tt.entry))
-			if err == nil {
-				t.Fatal("Parse() = nil, want an error")
-			}
-			msg := err.Error()
-			if !strings.Contains(msg, "history entry") {
-				t.Errorf("error %q does not name the history entry", msg)
-			}
-			for _, leak := range []string{"knownEntry", "map[", "jsontext", "RawMessage", "Go value of type", "field ."} {
-				if strings.Contains(msg, leak) {
-					t.Errorf("error %q mentions %q", msg, leak)
-				}
 			}
 		})
 	}

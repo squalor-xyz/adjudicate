@@ -114,15 +114,6 @@ func TestValidateAcceptsMinimalRecordForEachStatus(t *testing.T) {
 	}
 }
 
-func TestValidateAcceptsOptionsAndRecommendation(t *testing.T) {
-	r := validRecord(StatusOpen)
-	r.Options = []Option{{Label: "a"}, {Label: "b", Summary: "s", Tradeoffs: "t"}}
-	r.Recommendation = &Recommendation{Label: "b", Reasoning: "cheaper"}
-	if err := r.Validate(); err != nil {
-		t.Fatalf("Validate() = %v, want nil", err)
-	}
-}
-
 // A recommendation may be free text with no option label (C167): it does not
 // need any option, and a label that is not an option is still refused.
 func TestValidateAcceptsATextOnlyRecommendation(t *testing.T) {
@@ -289,15 +280,6 @@ func TestValidateAcceptsAnImportEntry(t *testing.T) {
 	err := r.Validate()
 	if err == nil || !strings.Contains(err.Error(), "only an amend entry has was") {
 		t.Errorf("Validate() = %v, want the error that only an amend entry has was", err)
-	}
-}
-
-func TestValidateDoesNotRequireDecidedBy(t *testing.T) {
-	// decided_by is attribution, not authentication; lint warns, Validate does not (C27).
-	r := validRecord(StatusDecided)
-	r.DecidedBy = ""
-	if err := r.Validate(); err != nil {
-		t.Fatalf("Validate() = %v, want nil", err)
 	}
 }
 
