@@ -581,7 +581,7 @@
 <div class="prose"><p>PENDING OWNER CONFIRMATION - not decided. Source: Dependency/licensing notes (marked open there, not in the Open decisions list). Recommendation: a permissive FLOSS license such as MIT or Apache-2.0; PROJECT.md does not pick between them (owner must choose).</p></div>
 <p><em>Retired: Owner decided 2026-10-15: see decision C31 (GPL-3.0-or-later)..</em></p>
 </section>
-<p class="summary">67 items · — 4 · done 58 · later 3 · retired 2</p>
+<p class="summary">67 items · — 3 · done 58 · later 3 · retired 3</p>
 <h2>Release 1.0</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S43</td><td>Sibling-aware record IDs</td><td>M</td><td>3</td><td>store</td><td>ork integration review 2026-10-19 (squalor-xyz/ork docs/review-2026-10-19-integration.md), R6: two ork branches both allocated records 50 and 51 on 2026-10-19 and needed adj renumber; the store lock cannot see other branches (internal/store/store.go:282-286); slicer already allocates past sibling worktrees.</td><td class="status">done</td></tr>
@@ -602,7 +602,7 @@
 <tr class="other"><td>14</td><td>S49</td><td>Lock release at process death test</td><td>S</td><td>1</td><td>store</td><td>S36 and S37 reviews (2026-10-18), formerly in S40</td><td class="status">later</td></tr>
 <tr class="open"><td>15</td><td>S64</td><td>Cut tests: lint, adr, query, userconfig, contract and cmd/adj</td><td>S</td><td>-</td><td></td><td>discovered from S58</td><td class="status">—</td></tr>
 <tr class="open"><td>16</td><td>S65</td><td>Cut tests: internal/cli, cross-command tables and help</td><td>S</td><td>2</td><td>cli</td><td>discovered from S58</td><td class="status">—</td></tr>
-<tr class="open"><td>17</td><td>S66</td><td>go: allow `go tool cover -func` in the implementer&#x27;s allowed forms, or name it as ork-only in the brief</td><td></td><td>-</td><td></td><td>discovered from S60</td><td class="status">—</td></tr>
+<tr class="retired"><td>17</td><td>S66</td><td>go: allow `go tool cover -func` in the implementer&#x27;s allowed forms, or name it as ork-only in the brief</td><td></td><td>-</td><td></td><td>Tracked in ork as S2025 (adj 27). · discovered from S60</td><td class="status">retired</td></tr>
 <tr class="open"><td>18</td><td>S67</td><td>CI failed: CI on 443c4ce</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 </tbody></table>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
