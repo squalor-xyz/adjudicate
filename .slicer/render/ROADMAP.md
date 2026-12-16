@@ -1109,7 +1109,7 @@ Release 1.0
 | 12 | [S47](slices/S47.md) | import-adr hardening | M | 2 | commands | S22 review and S37 deferral (2026-10-18), formerly in S40 | later |
 | 13 | [S48](slices/S48.md) | userconfig Save safety | S | 1 | userconfig | S38 review lows (2026-10-18), formerly in S40 | later |
 | 14 | [S49](slices/S49.md) | Lock release at process death test | S | 1 | store | S36 and S37 reviews (2026-10-18), formerly in S40 | later |
-| 15 | [S57](slices/S57.md) | Add an adj feedback command that takes the shared feedback entry | S `[needs-owner]` | - |  |  | — |
+| 15 | [S57](slices/S57.md) | Add an adj feedback command that takes the shared feedback entry | S | - |  |  | — |
 | 16 | [S58](slices/S58.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones | M | - |  |  | — |
 
 ---

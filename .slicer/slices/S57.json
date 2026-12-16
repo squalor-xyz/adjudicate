@@ -7,16 +7,14 @@
   "depends_note": null,
   "findings_note": "",
   "size": "S",
-  "flags": [
-    "needs-owner"
-  ],
+  "flags": [],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:** filing GitHub issues or any network call (adj is standard library only and never calls `gh`); a feedback-report command; ork's reading of the log (an ork slice, after this lands); changing the decision record format.",
   "sections": [
     {
       "heading": "Why",
-      "body": "adj has no way to receive feedback (note of 2026-11-30, moved from ork S724/S725 with Jon's permission). ork S722 (done) defined one entry for ork, slicer and adj: tool, kind (friction, feature, deterministic-check), proposal, evidence, source, project, item, run, date, key, with the key rule `tool-feedback-SLUG-HASH` (first 8 hex of sha256 of slug, kind and folded lower-case proposal, joined by NUL). `ork ai feedback` is the definition; adj refers to it and does not copy it. slicer already takes it (`slicer feedback --proposal --evidence --tool --by --project --run`, a local log). Example of the friction this would catch: on 2026-11-29 a second decided record on one key (ork adj 675 and 720) broke `adj lint` in four ork run branches (ork S691, S720).\n\nOPEN (owner, see the question batch): where the log lives and whether it is tracked in git, and whether adj needs its own command at all given `ork feedback --tool adj`. The sections below follow the recommended answer (a local log at the repo root, as slicer does) and change if the owner picks another."
+      "body": "adj has no way to receive feedback (note of 2026-11-30, moved from ork S724/S725 with Jon's permission). ork S722 (done) defined one entry for ork, slicer and adj: tool, kind (friction, feature, deterministic-check), proposal, evidence, source, project, item, run, date, key, with the key rule `tool-feedback-SLUG-HASH` (first 8 hex of sha256 of slug, kind and folded lower-case proposal, joined by NUL). `ork ai feedback` is the definition; adj refers to it and does not copy it. slicer already takes it (`slicer feedback --proposal --evidence --tool --by --project --run`, a local log). Example of the friction this would catch: on 2026-11-29 a second decided record on one key (ork adj 675 and 720) broke `adj lint` in four ork run branches (ork S691, S720).\n\nOwner decisions (Jon, 2026-12-14 and 2026-12-16): adj gets its own `adj feedback` command, and the log is a local untracked `.adj-feedback.jsonl` at the repo root, as slicer does."
     },
     {
       "heading": "Files",
