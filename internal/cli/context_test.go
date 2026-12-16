@@ -171,21 +171,6 @@ func TestContextOutputMatchesTheGoldenFiles(t *testing.T) {
 	}
 }
 
-func TestContextFormatAfterFilters(t *testing.T) {
-	root := seedContext(t)
-	for _, args := range [][]string{
-		{"context", "--tag", "perf", "--format", "json"},
-		{"context", "--format", "json", "--tag", "perf"},
-		{"context", "--format=json", "--tag=perf"},
-		{"context", "--root", root, "--format", "json", "--tag", "perf"},
-	} {
-		r := run(testEnv(root), "", args...)
-		if r.code != 0 || !strings.HasPrefix(r.stdout, "{\n  \"decisions\": [") || strings.Contains(r.stdout, "Database") {
-			t.Errorf("%v: exit %d, stdout %q; want JSON of the perf decisions", args, r.code, r.stdout)
-		}
-	}
-}
-
 func TestContextEmptyResult(t *testing.T) {
 	root := seedContext(t)
 	r := run(testEnv(root), "", "context", "--tag", "legal")

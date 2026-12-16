@@ -176,11 +176,6 @@ func TestRenumberHelpAndBadArguments(t *testing.T) {
 			t.Errorf("renumber usage does not mention %q:\n%s", want, help)
 		}
 	}
-	for _, flag := range []string{"  --keep-links ", "  --root DIR "} {
-		if !strings.Contains(help, "\n"+flag) {
-			t.Errorf("renumber usage does not describe the flag on a line of its own starting %q:\n%s", flag, help)
-		}
-	}
 	// The leftover rule can be wrong about which file is the copy, so the
 	// owner is told to check both files before deleting one.
 	_, leftover, _ := strings.Cut(help, "renumber-leftover")

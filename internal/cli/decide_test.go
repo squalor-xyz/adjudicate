@@ -62,23 +62,6 @@ func TestDecideOptionRecordsTheAnswer(t *testing.T) {
 	}
 }
 
-func TestDecideTextRecordsAFreeTextAnswer(t *testing.T) {
-	root, before := askOpen(t)
-	r := run(testEnv(root), "", "decide", "1", "--text", "Use neither", "--why", "both are too slow")
-	if r.code != 0 {
-		t.Fatalf("exit code = %d, want 0; stderr:\n%s", r.code, r.stderr)
-	}
-	want := before
-	want.Status = model.StatusDecided
-	want.Decision = "Use neither"
-	want.Rationale = "both are too slow"
-	want.DecidedAt = "2026-03-04"
-	want.History = append(slices.Clip(before.History), model.HistoryEntry{Date: "2026-03-04", Event: model.EventDecide})
-	if got := records(t, root); len(got) != 1 || !reflect.DeepEqual(got[0], want) {
-		t.Errorf("records = %+v\nwant one %+v", got, want)
-	}
-}
-
 func TestDecideDecidedAt(t *testing.T) {
 	root, before := askOpen(t)
 	env := testEnv(root)

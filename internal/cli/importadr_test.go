@@ -342,25 +342,6 @@ func TestImportADRHelp(t *testing.T) {
 			t.Errorf("help does not mention %q:\n%s", want, r.stdout)
 		}
 	}
-	// The rules that the text wraps across lines, compared without the wraps:
-	// the rationale order, the supersede target, a failure partway, symbolic
-	// links, dates and the warning on a second run.
-	flat := strings.Join(strings.Fields(r.stdout), " ")
-	for _, want := range []string{
-		"The rationale is the MADR justification, else the Consequences section, else the Context",
-		"for a rejected or withdrawn ADR the justification, then the Decision text, then the Consequences, then the Context",
-		"when the ADR that replaced it is in the same run and is accepted or itself superseded",
-		"the records created so far stay in the store and are printed",
-		"symbolic link",
-		"after the run date",
-		"the command to run, adj supersede OLD --by NEW",
-		"has an import history entry",
-		"--by NAME decided_by of the answered records; default: the ADR's deciders field (MADR), else $ADJ_DECIDED_BY, else left blank",
-	} {
-		if !strings.Contains(flat, want) {
-			t.Errorf("help does not say %q:\n%s", want, r.stdout)
-		}
-	}
 }
 
 func TestImportADRListedInTheMainUsage(t *testing.T) {

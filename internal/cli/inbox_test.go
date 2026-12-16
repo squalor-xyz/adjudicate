@@ -137,32 +137,6 @@ func TestInboxTextShowsIDTitleContextOptionsTradeoffsAndRecommendation(t *testin
 	}
 }
 
-func TestInboxJSONRecordsCarryOptionsTradeoffsAndRecommendation(t *testing.T) {
-	root := seedInbox(t)
-	r := run(testEnv(root), "", "inbox", "--json")
-	var out struct {
-		Records []struct {
-			ID             int                 `json:"id"`
-			Options        []map[string]string `json:"options"`
-			Recommendation map[string]string   `json:"recommendation"`
-		} `json:"records"`
-	}
-	if err := json.Unmarshal([]byte(r.stdout), &out); err != nil {
-		t.Fatalf("inbox --json: %v\n%s", err, r.stdout)
-	}
-	if len(out.Records) != 3 || out.Records[2].ID != 1 {
-		t.Fatalf("records = %+v, want 3 with ID 1 last", out.Records)
-	}
-	one := out.Records[2]
-	wantOpts := []map[string]string{{"label": "a", "summary": "Use A", "tradeoffs": "Younger project"}, {"label": "b", "summary": "Use B"}}
-	if !reflect.DeepEqual(one.Options, wantOpts) {
-		t.Errorf("options = %v, want %v", one.Options, wantOpts)
-	}
-	if want := map[string]string{"label": "a", "reasoning": "A is proven"}; !reflect.DeepEqual(one.Recommendation, want) {
-		t.Errorf("recommendation = %v, want %v", one.Recommendation, want)
-	}
-}
-
 func TestInboxEmptyExitsZeroWithEmptyResult(t *testing.T) {
 	// A store with no records, and a store whose records are all answered.
 	answered := initRoot(t)

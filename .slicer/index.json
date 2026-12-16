@@ -4212,10 +4212,25 @@
       "id": "S59",
       "title": "Cut tests: internal/cli",
       "short_title": "Cut tests: internal/cli",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "77550e7e-ee94-40ee-9302-e246bf8baa1d",
+          "kind": "",
+          "text": "**2026-12-16** — Cut six duplicate tests or blocks and the three help wording and layout checks from nine internal/cli test files; all 702 tests pass, and internal/cli statement coverage is unchanged at 95.6% with the same 42 uncovered blocks before and after.",
+          "created_at": "2026-12-16T20:15:31Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -4233,7 +4248,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

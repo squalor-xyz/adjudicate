@@ -5,7 +5,6 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -94,16 +93,6 @@ func TestRefFilters(t *testing.T) {
 						}
 						if got["id"] != float64(1) {
 							t.Errorf("id = %v, want 1", got["id"])
-						}
-						if command == "list" {
-							shown := run(testEnv(root), "", "show", "1", "--json")
-							var show map[string]any
-							if err := json.Unmarshal([]byte(shown.stdout), &show); err != nil {
-								t.Fatal(err)
-							}
-							if !reflect.DeepEqual(got, show) {
-								t.Errorf("list record %s differs from show %s", out[key][0], shown.stdout)
-							}
 						}
 					}
 				})

@@ -111,25 +111,6 @@ func TestNarrowKeepsTheOldRecordInContextWithItsScope(t *testing.T) {
 	if r.code != 0 || r.stdout != want {
 		t.Errorf("context: exit %d, stdout:\n%s\nwant\n%s", r.code, r.stdout, want)
 	}
-
-	j := run(testEnv(root), "", "context", "--format", "json")
-	if j.code != 0 {
-		t.Fatalf("context json: exit %d: %s", j.code, j.stderr)
-	}
-	entries := recordObjects(t, j.stdout, "decisions")
-	wantBy := []any{map[string]any{"id": 2.0, "scope": narrowScope}}
-	if !reflect.DeepEqual(entries[0]["narrowed_by"], wantBy) || entries[0]["narrows"] != nil {
-		t.Errorf("entry 1 = %v, want narrowed_by %v and no narrows", entries[0], wantBy)
-	}
-	if !reflect.DeepEqual(entries[1]["narrows"], []any{1.0}) || entries[1]["narrowed_by"] != nil {
-		t.Errorf("entry 2 = %v, want narrows [1] and no narrowed_by", entries[1])
-	}
-	if _, ok := entries[2]["narrowed_by"]; ok {
-		t.Errorf("entry 3 has a narrowed_by key: %v", entries[2])
-	}
-	if _, ok := entries[2]["narrows"]; ok {
-		t.Errorf("entry 3 has a narrows key: %v", entries[2])
-	}
 }
 
 func TestNarrowShowsTheLinkBothWays(t *testing.T) {
@@ -339,15 +320,6 @@ func TestNarrowHelpAndMainUsage(t *testing.T) {
 	}
 	if main := run(env, "", "--help").stdout; !strings.Contains(main, "adj narrow") {
 		t.Errorf("main usage does not list adj narrow:\n%s", main)
-	}
-}
-
-// narrow has no --json: a failure prints no error object (S42).
-func TestNarrowFailureHasNoJSONErrorObject(t *testing.T) {
-	root := seedNarrow(t)
-	r := run(testEnv(root), "", "narrow", "4", "--by", "2", "--scope", "s")
-	if r.code != 1 || r.stdout != "" {
-		t.Errorf("exit %d, stdout %q; want exit 1 and nothing on stdout", r.code, r.stdout)
 	}
 }
 

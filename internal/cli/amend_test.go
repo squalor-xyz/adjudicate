@@ -456,32 +456,6 @@ func TestAmendOnADuplicateID(t *testing.T) {
 	}
 }
 
-// adj show prints the old text under the amend entry, multi-line text indented.
-func TestAmendShowDisplaysTheOldText(t *testing.T) {
-	root := seedAmend(t)
-	if r := run(envOn(t, root, amendDate), "", "amend", "1", "--title", "Pick a datastore",
-		"--context", "short", "--tradeoffs", "a:", "--summary", "b:Use B!"); r.code != 0 {
-		t.Fatalf("amend: %+v", r)
-	}
-	r := run(testEnv(root), "", "show", "1")
-	if r.code != 0 {
-		t.Fatalf("show: %+v", r)
-	}
-	want := `History:
-  2026-03-04 ask
-  2026-10-17 amend: title, context, tradeoffs a, summary b
-    was title: Pick a store
-    was context:
-      first line
-      second line
-    was tradeoffs a: slower
-    was summary b: Use B
-`
-	if !strings.Contains(r.stdout, want) {
-		t.Errorf("show does not print the old text as expected\n got:\n%s\nwant it to contain:\n%s", r.stdout, want)
-	}
-}
-
 // The new history entry is in the JSON of show, with the documented keys.
 func TestAmendHistoryEntryIsDocumentedJSON(t *testing.T) {
 	root := seedAmend(t)
