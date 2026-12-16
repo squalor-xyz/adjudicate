@@ -4,7 +4,7 @@
 // parameters so tests can run it in-process. Each command's handler is in
 // its own file: init.go, ask.go, decide.go, supersede.go, narrow.go, amend.go, show.go,
 // list.go, inbox.go, check.go, context.go, lint.go, renumber.go, importadr.go,
-// version.go, contract.go, repos.go, ai.go.
+// version.go, contract.go, repos.go, ai.go, feedback.go.
 package cli
 
 import (
@@ -52,6 +52,7 @@ Commands:
   adj repos      manage the user repo list (add, remove, list)
   adj contract   print the JSON contract version, or pin it for this repo
   adj version    print the version
+  adj feedback   record friction with adj in the shared tool feedback format
   adj ai         print an AGENTS.md snippet that tells agents how to use adj,
                  or with skill the longer agent skill (adj ai skill)
 
@@ -159,6 +160,8 @@ func RunWith(env Env, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 		return c.runVersion(args[1:])
 	case "ai":
 		return c.runAI(args[1:])
+	case "feedback":
+		return c.runFeedback(args[1:])
 	default:
 		if strings.HasPrefix(args[0], "-") && args[0] != "-" {
 			return c.dispatchFailure(given, fmt.Errorf("unknown flag %q before the command; only --root, --help and -h are accepted there", args[0]))

@@ -181,6 +181,8 @@ func currentShapes(t *testing.T) shapes {
 	got["context"] = shapeOf(t, out("context", "--format", "json"))
 	got["context --max-bytes"] = shapeOf(t, out("context", "--format", "json", "--max-bytes", "100000"))
 	got["lint"] = shapeOf(t, out("lint", "--json"))
+	got["feedback"] = shapeOf(t, out("feedback", "--kind", "friction", "--proposal", "show prints no date for a note",
+		"--evidence", "e", "--by", "claude-opus", "--item", "S57", "--run", "ork-1", "--json"))
 
 	pinned := initRoot(t)
 	writeConfig(t, pinned, pinConfig(1))
@@ -306,7 +308,7 @@ func TestRecordedShapesCoverTheDocumentedCommands(t *testing.T) {
 		}
 	}
 	for _, want := range []string{"show", "list", "inbox", "check", "context", "context --max-bytes", "lint", "inbox --all",
-		"repos list", "contract", "version", "error"} {
+		"repos list", "contract", "version", "error", "feedback"} {
 		if len(rec.Shapes[want]) == 0 {
 			t.Errorf("no shape is recorded for %q", want)
 		}

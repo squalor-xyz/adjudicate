@@ -2,18 +2,19 @@
 
 `adj show ID --json`, `adj list --json`, `adj inbox --json`,
 `adj check QUERY --json`, `adj context --format json`, `adj lint --json`,
-`adj repos list --json`, `adj contract --json` and `adj version --json` print
-JSON for agents, and any of them that fails prints an error object (see
-"Errors"). The shapes on this page are the contract: a key keeps its name and
+`adj repos list --json`, `adj contract --json`, `adj version --json` and
+`adj feedback --json` print JSON for agents, and any of them that fails prints
+an error object (see "Errors"). The shapes on this page are the contract: a key keeps its name and
 its type, within the limits under "Stability" below. The contract has a version
 number, `adj-json v1`, that `adj contract` prints and a repo can pin (see
 "Contract version"). Readers should ignore keys they do not know, because a
 later release may add keys. That includes the history: an entry may have an
 event or keys a reader does not know (see "Keys of a history entry").
 
-Every one of these commands prints the JSON with two-space indentation and
-HTML characters unescaped, ends it with one newline, and prints the same bytes
-for the same store.
+Every one of these commands except `adj feedback` prints the JSON with
+two-space indentation and HTML characters unescaped, ends it with one newline,
+and prints the same bytes for the same store. `adj feedback --json` has the
+same layout, but it also writes to the feedback log (see its section).
 
 ## Stability
 
@@ -918,6 +919,44 @@ this order:
   "contract": "adj-json v1"
 }
 ```
+
+## `adj feedback --json`
+
+The entry that `adj feedback` records, as it prints it with `--json`. The
+feedback log, `.adj-feedback.jsonl` at the repo root, holds one such object per
+line. One JSON object with these keys, in this order:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `tool` | string | the tool the feedback is about: `adj`, or what `--tool` gives |
+| `kind` | string | `friction`, `feature` or `deterministic-check` |
+| `proposal` | string | the change proposed, on one line |
+| `evidence` | string | what showed the need |
+| `source` | string | who reported it: `--by`, else `ADJ_ASKED_BY` |
+| `project` | string | `--project`, else the name of the repo root's directory |
+| `item` | string | `--item` as typed; left out when not given |
+| `run` | string | `--run` as typed; left out when not given |
+| `date` | string | when the entry was recorded, RFC 3339 in UTC |
+| `key` | string | `tool-feedback-SLUG-HASH`; one entry is stored per key |
+
+```json
+{
+  "tool": "slicer",
+  "kind": "friction",
+  "proposal": "show prints no date for a note",
+  "evidence": "the note row is blank",
+  "source": "claude-opus",
+  "project": "adjudicate",
+  "date": "2026-12-16T10:00:00Z",
+  "key": "tool-feedback-slicer-26996c1a"
+}
+```
+
+The key is the tool's slug, the kind and the proposal, trimmed and in lower
+case, hashed: the first 8 hex digits of the SHA-256 of the slug, the kind and
+the folded proposal, joined by NUL bytes (the shared rule of ork's `ork ai feedback`). A
+run whose key is already in the log adds nothing. It prints the stored key, or
+with `--json` the stored entry object, not the values the run was given.
 
 ## `adj repos list --json`
 

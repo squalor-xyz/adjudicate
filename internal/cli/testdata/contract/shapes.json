@@ -144,6 +144,19 @@
       "$.error.command": "null|string",
       "$.error.message": "string"
     },
+    "feedback": {
+      "$": "object",
+      "$.date": "string",
+      "$.evidence": "string",
+      "$.item": "string",
+      "$.key": "string",
+      "$.kind": "string",
+      "$.project": "string",
+      "$.proposal": "string",
+      "$.run": "string",
+      "$.source": "string",
+      "$.tool": "string"
+    },
     "inbox": {
       "$": "object",
       "$.records": "array",

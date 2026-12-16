@@ -29,7 +29,8 @@ library only.
   its own file (`init.go`, `ask.go`, `decide.go`, which holds decide,
   reject and withdraw, `supersede.go`, `narrow.go`, `amend.go`, `show.go`,
   `list.go`, `inbox.go`, `check.go`, `context.go`, `lint.go`, `renumber.go`,
-  `importadr.go`, `version.go`, `contract.go`, `repos.go` and `ai.go`);
+  `importadr.go`, `version.go`, `contract.go`, `repos.go`, `ai.go` and
+  `feedback.go`);
   `contract.go` also holds `guardContract`, the one guard in front of every
   command with JSON output; `inbox_interactive.go` holds the interactive walk;
   `cli.go` holds the dispatch and shared helpers.
@@ -37,7 +38,7 @@ library only.
   parsing, output and exit codes (`init.go`, `ask.go`, `decide.go`,
   `supersede.go`, `narrow.go`, `amend.go`, `show.go`, `list.go`, `inbox.go`,
   `check.go`, `context.go`, `lint.go`, `renumber.go`, `importadr.go`,
-  `repos.go`, `contract.go`, `ai.go`). `ai.md` is the agent snippet, embedded by
+  `repos.go`, `contract.go`, `ai.go`, `feedback.go`). `ai.md` is the agent snippet, embedded by
   `ai.go`; `skill.md` and `skill_reference.md` are the two files of the agent
   skill (`SKILL.md` and `reference.md` once installed), embedded there too, and
   `ai.go` holds `WriteTextFiles`, which `adj ai skill` uses to write them.
@@ -647,6 +648,7 @@ objects. Every addition to a shape goes in the CHANGELOG.
   names an owner-only flag, or if its text outgrows 6000 and 9000 bytes. The
   skill may name flags the snippet leaves out for size (adj 20), never the
   owner's (`--decided-at`, `--recorded-by`, `--via`).
+- `adj feedback --kind KIND --proposal TEXT --evidence TEXT [--tool T] [--by NAME] [--project P] [--item ID] [--run RUN] [--json] [--root DIR]` (S57): records friction with adj in the shared tool feedback entry (the format and key rule are `ork ai feedback`'s, ork S722; not copied here). KIND is `friction`, `feature` or `deterministic-check`; `--proposal` is one line with no pipe. `--proposal` and `--evidence` are kept as typed and must not be blank. `--tool` defaults to `adj`, `--by` to `$ADJ_ASKED_BY` (exit 2 without either), `--project` to the repo root's directory name; `--item` and `--run` are stored as typed. The entry is one JSON line appended to `.adj-feedback.jsonl` at the repo root, under the store lock (`decisions/.adj.lock`), unless its key (`tool-feedback-SLUG-HASH`) is already in the log: then nothing is added, the key is still printed, and stderr says it was already recorded. The log is local and not tracked. Prints the key; `--json` prints the entry object. Exit 2: a bad or missing flag, or a KIND outside the three. Exit 1: no repo, the lock held for 5 seconds, or a log line that is not an entry (nothing is appended). Agents may run it.
 - Every command except `ai`, `ai skill` (which takes it only with `--install`)
   and `inbox --all` takes `--root DIR`. Store commands
   use it as the

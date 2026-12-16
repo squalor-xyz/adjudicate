@@ -39,6 +39,16 @@ It never changes the status, options' labels, recommendation, key, tags or refs.
 
 Closes your own open question as withdrawn. Prints the ID. Exit 1 if the record is not open.
 
+## `adj feedback --kind KIND --proposal TEXT --evidence TEXT [flags]`
+
+Records friction with adj, or a feature it lacks, in the shared tool feedback format. Prints the entry's key; `--json` prints the entry object instead.
+
+- `--kind KIND`: friction, feature or deterministic-check. `--proposal TEXT`: one line, no pipe. `--evidence TEXT`: what showed the need. All three are required and not blank.
+- `--tool TOOL` (default adj), `--by NAME` (default `ADJ_ASKED_BY`; exit 2 without either), `--project NAME` (default: the repo root's directory name), `--item ID` and `--run RUN` (both as typed).
+- The entry is appended to `.adj-feedback.jsonl` at the repo root, which is not tracked. Its key depends on the tool, kind and proposal, so the same ones are stored once: a second run adds nothing, prints the key and exits 0.
+
+JSON: the entry object, with `"tool"`, `"kind"`, `"proposal"`, `"evidence"`, `"source"`, `"project"`, `"date"` and `"key"`, and `"item"` and `"run"` when set.
+
 ## `adj context [flags]`
 
 The decided records, in ID order, same bytes for the same store. Open, rejected, withdrawn and superseded records are left out.

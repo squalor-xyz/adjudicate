@@ -25,8 +25,9 @@ const (
 
 // snippetSHA256 pins `adj ai`: S54 added a subcommand beside it without changing
 // a byte of the snippet (C125). S51 changes it on purpose, to put `adj narrow`
-// among the commands an agent never runs; the pin moved with it.
-const snippetSHA256 = "b8607235b925b9758275d8f4971ff51d3afc8696b3b31151d48e7839a9d6437e"
+// among the commands an agent never runs; the pin moved with it. S57 adds the
+// `adj feedback` line the same way.
+const snippetSHA256 = "a03d48db1bb03909139f4da4a6b54c2dac1f1496eaeeac5f479d9af03df7d657"
 
 func skillFile(t *testing.T, name string) string {
 	t.Helper()

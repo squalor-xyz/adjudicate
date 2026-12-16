@@ -19,3 +19,6 @@ Thumbs.db
 
 # adj runtime lock in the store directory (see AGENTS.md)
 /decisions/.adj.lock
+
+# adj feedback log, local and untracked (adj feedback, S57)
+/.adj-feedback.jsonl

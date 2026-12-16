@@ -4058,7 +4058,7 @@
       "id": "S57",
       "title": "Add an adj feedback command that takes the shared feedback entry",
       "short_title": "Add an adj feedback command that takes the shared feedback entry",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4103,6 +4103,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7a2b0063-afb8-4bef-aca9-41a5382af0e3",
+          "kind": "",
+          "text": "**2026-12-16** — ready for review",
+          "created_at": "2026-12-16T14:41:34Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -4128,7 +4142,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -4170,7 +4184,7 @@
   "goals": "adjudicate is a small CLI (`adj`) with a plain-text store that records project decisions as a loop: an agent asks, the owner decides in batches, and every later agent reads the decision. The goal and non-goal records below come from PROJECT.md; the owner's decisions on its open questions are catalog records C23-C33, and they override PROJECT.md where it differs (name, runtime, record format, license).",
   "non_goals": "",
   "catalog": {
-    "next_id": 263,
+    "next_id": 268,
     "id_prefix": "C",
     "id_width": 2,
     "records": [
@@ -6528,6 +6542,51 @@
         "kind": "decision",
         "title": "Keep dangling sibling links as lint errors",
         "body": "The local link remains dangling, so only its message gains a sibling hint and the JSON contract stays unchanged.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C263",
+        "kind": "decision",
+        "title": "S57: the feedback key hashes the proposal trimmed and lower-cased",
+        "body": "Reason: the slice says folded lower-case proposal and does not say whether surrounding spaces count; trimming makes a padded repeat the same entry.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C264",
+        "kind": "decision",
+        "title": "S57: the tool slug keeps lower-case ASCII letters and digits",
+        "body": "Reason: the slice gives SLUG only as slicer; for other tool names the spec is silent, so lower-case ASCII letters and digits, with each run of other characters as one hyphen.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C265",
+        "kind": "decision",
+        "title": "S57: feedback appends under the store lock with a 5 second wait",
+        "body": "Reason: the store lock file is the store ID lock (.adj.lock) so feedback and ask cannot interleave; store does not export its lock name, so the name is repeated in commands/feedback.go.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C266",
+        "kind": "decision",
+        "title": "S57: feedback refuses to append to a log with a line that is not an entry",
+        "body": "Reason: a damaged log must not get more lines; a bad line is a failed run (exit 1) and nothing is appended, so the operator sees it.",
+        "status": "active",
+        "reason": "",
+        "successor": ""
+      },
+      {
+        "id": "C267",
+        "kind": "decision",
+        "title": "S57: feedback blank flags exit 2, repeat entries print the key and say so on stderr",
+        "body": "Reason: adj treats a flag given blank as a usage error (ask --ref, --key); an unset flag takes its default. Repeat entries print the key on stdout and say already recorded on stderr, so scripts read one line.",
         "status": "active",
         "reason": "",
         "successor": ""

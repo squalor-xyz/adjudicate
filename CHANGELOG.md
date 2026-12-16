@@ -17,6 +17,12 @@ entry (see "Stability" in docs/json.md).
 
 - `adj show` not-found errors and `adj lint` dangling-link messages now name
   sibling worktrees that hold the missing record.
+- New command `adj feedback --kind KIND --proposal TEXT --evidence TEXT`
+  records friction with adj in the shared tool feedback format (ork S722). Its
+  entry goes in `.adj-feedback.jsonl` at the repo root, a local log that is not
+  tracked (add it to `.gitignore`); an entry whose key is already logged is not
+  added again. `--json` prints the entry, a new JSON shape (`docs/json.md`); `adj
+  ai` and the agent skill name the command. The shape is additive in 1.x.
 
 ## 1.0.0 - 2026-11-02
 

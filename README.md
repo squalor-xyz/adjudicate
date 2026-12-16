@@ -135,7 +135,9 @@ Commit `.adjudicate.json` and `decisions/`: the records are plain Markdown
 files that diff, merge and review like code. `adj ask` takes IDs under a lock
 file, `decisions/.adj.lock`; add it to `.gitignore` if you do not want it in
 git (`adj` writes no `.gitignore`). It also keeps IDs clear of the other git
-worktrees of the repository (see `adj ask` below).
+worktrees of the repository (see `adj ask` below). `adj feedback` appends to
+`.adj-feedback.jsonl` at the repo root, a local log that is not meant for git:
+add it to `.gitignore` too.
 
 Agents work from the snippet that `adj ai` printed. Before they ask, they run
 `adj check QUERY`; they read the decisions in force with `adj context`, and ask
@@ -658,10 +660,25 @@ part of the binary, so it matches the version you installed. It reads no repo.
 
 Commit the installed folders, or add them to `.gitignore`, as you prefer.
 
+### `adj feedback --kind KIND --proposal TEXT --evidence TEXT [flags]`
+
+Records friction with adj, or a feature it lacks, in the shared tool feedback
+format of ork (`ork ai feedback`). `KIND` is `friction`, `feature` or
+`deterministic-check`; `--proposal` is one line with no pipe, and `--evidence`
+says what showed the need. Flags: `--tool` (default `adj`), `--by NAME` (default
+`$ADJ_ASKED_BY`; one of the two is required), `--project` (default: the name of
+the repo root's directory), `--item` and `--run` (both stored as typed), `--json`
+(print the entry object instead of its key) and `--root DIR`.
+
+The entry is one line of `.adj-feedback.jsonl` at the repo root. The command
+prints its key, which is made from the tool, kind and proposal; an entry whose
+key is already in the log is not added again, and the command says so on stderr and exits 0. The log
+is written under the store's lock, like `adj ask`'s IDs.
+
 ## Output for scripts
 
-`show`, `list`, `inbox`, `check`, `lint`, `repos list`, `contract` and `version`
-print JSON with `--json`; `context` does it with `--format json`. The shapes are
+`show`, `list`, `inbox`, `check`, `lint`, `repos list`, `contract`, `version`
+and `feedback` print JSON with `--json`; `context` does it with `--format json`. The shapes are
 in [docs/json.md](docs/json.md), and `adj contract` says which version of them
 this adj speaks (a repo can pin it). From 1.0 the shapes, the error codes and
 the contract number are frozen for every 1.x release: a release may add keys,
