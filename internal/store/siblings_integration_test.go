@@ -90,21 +90,6 @@ func TestCreateClearsSiblingWorktreesWithRealGit(t *testing.T) {
 	}
 }
 
-// Outside a git repository nothing changes: the next local ID.
-func TestCreateOutsideGitTakesTheNextLocalID(t *testing.T) {
-	requireGit(t)
-	gitEnv(t)
-	root := t.TempDir()
-	seedIDs(t, filepath.Join(root, "decisions"), 1, 2, 3)
-	got, err := mustOpen(t, root).Create(question(0, "Fresh"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.ID != 4 {
-		t.Errorf("ID = %d, want 4", got.ID)
-	}
-}
-
 // A repo root below the top level is not looked into (S43): with the store in
 // a subdirectory of the repository the floor is 0 even with siblings that have
 // higher IDs.

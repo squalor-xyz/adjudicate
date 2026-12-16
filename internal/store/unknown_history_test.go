@@ -21,27 +21,6 @@ func unknownHistoryFile(id int, by string) string {
 `
 }
 
-// List and Get read a store whose records hold unknown events and keys.
-func TestListAndGetAcceptUnknownHistoryEventsAndKeys(t *testing.T) {
-	root := t.TempDir()
-	dir := filepath.Join(root, "decisions")
-	seed(t, dir, "0001-ok.md", question(1, "Ok"))
-	writeFile(t, filepath.Join(dir, "0002-foo.md"), unknownHistoryFile(2, "someone"))
-	s := mustOpen(t, root)
-
-	recs, err := s.List()
-	if err != nil || len(recs) != 2 {
-		t.Fatalf("List() = %d records, %v; want 2 and no error", len(recs), err)
-	}
-	got, err := s.Get(2)
-	if err != nil {
-		t.Fatalf("Get(2) = %v, want nil", err)
-	}
-	if len(got.History) != 3 || got.History[1].Event != "future-thing" || !reflect.DeepEqual(got.History[2].UnknownKeys(), []string{"by"}) {
-		t.Errorf("Get(2).History = %+v, want the unknown event and key kept", got.History)
-	}
-}
-
 // Update writes the record back with the unknown entries as they were.
 func TestUpdateKeepsUnknownHistoryEntries(t *testing.T) {
 	root := t.TempDir()

@@ -69,17 +69,22 @@ func TestStaleCopyAfterAmend(t *testing.T) {
 		Tradeoffs: map[string]string{"a": "new", "b": "added"}}
 
 	t.Run("the moved copy, amended after the crash", func(t *testing.T) {
-		for name, a := range map[string]model.Amendment{"title": title, "context": context, "summary": summary,
-			"tradeoffs": tradeoffs, "all fields": all} {
-			if !IsStaleCopy(stale, staleRec, moved, amended(t, movedRec, a)) {
+		// Each row is the amendments applied in order.
+		for name, amends := range map[string][]model.Amendment{
+			"title":                 {title},
+			"context":               {context},
+			"summary":               {summary},
+			"tradeoffs":             {tradeoffs},
+			"all fields":            {all},
+			"title, context, title": {title, context, {Title: strp("Foo, again")}},
+		} {
+			r := movedRec
+			for _, a := range amends {
+				r = amended(t, r, a)
+			}
+			if !IsStaleCopy(stale, staleRec, moved, r) {
 				t.Errorf("%s: IsStaleCopy = false for the moved copy, amended since", name)
 			}
-		}
-	})
-	t.Run("amended several times, the same field twice", func(t *testing.T) {
-		r := amended(t, amended(t, amended(t, movedRec, title), context), model.Amendment{Title: strp("Foo, again")})
-		if !IsStaleCopy(stale, staleRec, moved, r) {
-			t.Error("IsStaleCopy = false after three amends")
 		}
 	})
 	t.Run("amended and decided since, in either order", func(t *testing.T) {

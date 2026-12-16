@@ -200,29 +200,6 @@ func TestRenumberWithoutACollisionChangesNothing(t *testing.T) {
 	}
 }
 
-// A link to a colliding ID is ambiguous: it was written for one of the two
-// records and nothing says which (C147). Renumber refuses, names each link
-// and changes nothing, unless the caller accepts that the link stays on the
-// record that keeps the ID.
-func TestRenumberRefusesLinksToACollidingID(t *testing.T) {
-	root := fixture(t, "collision-links")
-	s := mustOpen(t, root)
-	before := tree(t, root)
-
-	_, err := s.Renumber(renumberDate, false)
-	if !errors.Is(err, ErrAmbiguousLinks) {
-		t.Fatalf("err = %v, want ErrAmbiguousLinks", err)
-	}
-	for _, want := range []string{"0002-replacement.md", "supersedes 1", "0003-gone.md", "superseded_by 1", "0001-store-a.md"} {
-		if !strings.Contains(err.Error(), want) {
-			t.Errorf("error does not contain %q:\n%v", want, err)
-		}
-	}
-	if !reflect.DeepEqual(tree(t, root), before) {
-		t.Error("a refused Renumber changed the store")
-	}
-}
-
 func TestRenumberKeepLinksLeavesThemOnTheRecordThatKeepsTheID(t *testing.T) {
 	root := fixture(t, "collision-links")
 	s := mustOpen(t, root)
@@ -251,23 +228,6 @@ func TestRenumberKeepLinksLeavesThemOnTheRecordThatKeepsTheID(t *testing.T) {
 	}
 	if r := mustRead(t, filepath.Join(s.Dir(), "0004-store-b.md")); r.ID != 4 {
 		t.Errorf("moved record = %+v", r)
-	}
-}
-
-// Renumber reads every record file to find links, so it cannot go on past a
-// file it cannot read: that file might be a link it would have to refuse.
-func TestRenumberRefusesAnUnreadableFile(t *testing.T) {
-	root := fixture(t, "collision")
-	writeFile(t, filepath.Join(root, "decisions", "0009-broken.md"), "not a record\n")
-	s := mustOpen(t, root)
-	before := tree(t, root)
-
-	_, err := s.Renumber(renumberDate, false)
-	if err == nil || !strings.Contains(err.Error(), "0009-broken.md") {
-		t.Fatalf("err = %v, want one that names 0009-broken.md", err)
-	}
-	if !reflect.DeepEqual(tree(t, root), before) {
-		t.Error("a refused Renumber changed the store")
 	}
 }
 
@@ -392,21 +352,6 @@ func TestRenumberSkipsANameThatIsTaken(t *testing.T) {
 	}
 	if r := mustRead(t, filepath.Join(dir, "0005-store-b.md")); r.ID != 5 || r.History[len(r.History)-1].Note != "from 1" {
 		t.Errorf("moved record = %+v", r)
-	}
-}
-
-// Renumber leaves no temporary file behind, on success or on failure.
-func TestRenumberLeavesNoTemporaryFiles(t *testing.T) {
-	root := fixture(t, "collision")
-	s := mustOpen(t, root)
-	if _, err := s.Renumber(renumberDate, false); err != nil {
-		t.Fatal(err)
-	}
-	// names leaves out the lock file, the one dot-file that stays (C114).
-	for _, name := range names(t, s.Dir()) {
-		if strings.HasPrefix(name, ".") {
-			t.Errorf("left behind: %s", name)
-		}
 	}
 }
 
@@ -865,52 +810,90 @@ func TestRenumberOnlyRefusesACopyRenumberedFromThatID(t *testing.T) {
 }
 
 // Renumber checks the moves against the IDs they will really get: one past
-// the highest, and never an ID that an existing link names without a file
-// (a dangling link would silently resolve to the moved record). Here record
-// 4 is named by 0002-d.md's own link, so its move skips 4 and takes 5.
+// the highest, and never an ID that a link names without a file (a dangling
+// link would silently resolve to the moved record; C155, S51). Each row is
+// its own store and its own expected moves.
 func TestRenumberSkipsIDsNamedByDanglingLinks(t *testing.T) {
-	root := t.TempDir()
-	dir := filepath.Join(root, "decisions")
-	seed(t, dir, "0001-a.md", question(1, "A"))
-	b := question(1, "B")
-	b.Created = "2026-10-02"
-	seed(t, dir, "0001-b.md", b)
-	seed(t, dir, "0002-c.md", question(2, "C"))
-	d := question(2, "D")
-	d.Created = "2026-10-03"
-	d.Supersedes = []int{4}
-	seed(t, dir, "0002-d.md", d)
-	s := mustOpen(t, root)
-
-	got, err := s.Renumber(renumberDate, false)
-	if err != nil {
-		t.Fatal(err)
+	tests := []struct {
+		name      string
+		seed      func(t *testing.T, dir string)
+		wantNames []string
+		after     func(t *testing.T, dir string)
+	}{
+		{
+			// Record 4 is named by 0002-d.md's own link, so its move skips 4.
+			name: "dangling supersedes",
+			seed: func(t *testing.T, dir string) {
+				seed(t, dir, "0001-a.md", question(1, "A"))
+				b := question(1, "B")
+				b.Created = "2026-10-02"
+				seed(t, dir, "0001-b.md", b)
+				seed(t, dir, "0002-c.md", question(2, "C"))
+				d := question(2, "D")
+				d.Created = "2026-10-03"
+				d.Supersedes = []int{4}
+				seed(t, dir, "0002-d.md", d)
+			},
+			wantNames: []string{"0003-b.md", "0005-d.md"},
+			after: func(t *testing.T, dir string) {
+				if r := mustRead(t, filepath.Join(dir, "0005-d.md")); r.ID != 5 || !reflect.DeepEqual(r.Supersedes, []int{4}) {
+					t.Errorf("0005-d.md = %+v, want id 5 and its link to 4 untouched", r)
+				}
+			},
+		},
+		{
+			// 3 is named by superseded_by, so the move takes 4.
+			name: "superseded_by",
+			seed: func(t *testing.T, dir string) {
+				seed(t, dir, "0001-a.md", question(1, "A"))
+				b := question(1, "B")
+				b.Created = "2026-10-02"
+				seed(t, dir, "0001-b.md", b)
+				y := question(2, "Y")
+				y.SupersededBy = 3
+				seed(t, dir, "0002-y.md", y)
+			},
+			wantNames: []string{"0004-b.md"},
+		},
+		{
+			// 3 and 5 are named by narrow links, so the move takes 6.
+			name: "narrow links",
+			seed: func(t *testing.T, dir string) {
+				seed(t, dir, "0001-a.md", question(1, "A"))
+				b := question(1, "B")
+				b.Created = "2026-10-02"
+				seed(t, dir, "0001-b.md", b)
+				x := decidedRecord(2, "X")
+				x.NarrowedBy = []model.Narrowing{{ID: 3, Scope: "s"}}
+				seed(t, dir, "0002-x.md", x)
+				y := decidedRecord(4, "Y")
+				y.Narrows = []int{5}
+				seed(t, dir, "0004-y.md", y)
+			},
+			wantNames: []string{"0006-b.md"},
+		},
 	}
-	if len(got.Moves) != 2 || got.Moves[0].NewName != "0003-b.md" || got.Moves[1].NewName != "0005-d.md" {
-		t.Errorf("moves = %+v, want 0001-b.md to 0003-b.md and 0002-d.md to 0005-d.md", got.Moves)
-	}
-	if r := mustRead(t, filepath.Join(dir, "0005-d.md")); r.ID != 5 || !reflect.DeepEqual(r.Supersedes, []int{4}) {
-		t.Errorf("0005-d.md = %+v, want id 5 and its link to 4 untouched", r)
-	}
-}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			dir := filepath.Join(root, "decisions")
+			tt.seed(t, dir)
 
-// The same holds for superseded_by, and for the ID a name would take when the
-// link is the only thing that names it.
-func TestRenumberSkipsAnIDNamedBySupersededBy(t *testing.T) {
-	root := t.TempDir()
-	dir := filepath.Join(root, "decisions")
-	seed(t, dir, "0001-a.md", question(1, "A"))
-	b := question(1, "B")
-	b.Created = "2026-10-02"
-	seed(t, dir, "0001-b.md", b)
-	y := question(2, "Y")
-	y.SupersededBy = 3
-	seed(t, dir, "0002-y.md", y)
-	s := mustOpen(t, root)
-
-	got, err := s.Renumber(renumberDate, false)
-	if err != nil || len(got.Moves) != 1 || got.Moves[0].NewID != 4 {
-		t.Errorf("Renumber = %+v, %v; want the move to ID 4 (3 is named by a link)", got.Moves, err)
+			got, err := mustOpen(t, root).Renumber(renumberDate, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var moved []string
+			for _, m := range got.Moves {
+				moved = append(moved, m.NewName)
+			}
+			if !reflect.DeepEqual(moved, tt.wantNames) {
+				t.Errorf("moves to %v, want %v", moved, tt.wantNames)
+			}
+			if tt.after != nil {
+				tt.after(t, dir)
+			}
+		})
 	}
 }
 

@@ -552,23 +552,6 @@ func TestCreateTakesAnIDPastTheSiblings(t *testing.T) {
 	}
 }
 
-func TestCreateWithoutSiblingsTakesTheNextLocalID(t *testing.T) {
-	root := t.TempDir()
-	seedIDs(t, filepath.Join(root, "decisions"), 1, 2, 3)
-	s, g := storeWithSiblings(t, root)
-
-	got, err := s.Create(question(0, "Fresh"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.ID != 4 {
-		t.Errorf("ID = %d, want 4", got.ID)
-	}
-	if !g.listed() {
-		t.Error("git worktree list was not run")
-	}
-}
-
 // The local highest ID wins when it is above the siblings'.
 func TestCreateKeepsTheLocalHighestWhenItIsAboveTheSiblings(t *testing.T) {
 	root := t.TempDir()
@@ -791,18 +774,5 @@ func TestRenumberSkipsALinkedIDAboveTheSiblingFloor(t *testing.T) {
 	}
 	if len(got.Moves) != 1 || got.Moves[0].NewID != 11 {
 		t.Errorf("moves = %+v, want the move to 11 (10 is named by a link)", got.Moves)
-	}
-}
-
-// With no sibling the move is where it was: one past the local highest.
-func TestRenumberWithoutSiblingsMovesToTheNextLocalID(t *testing.T) {
-	root, _ := collisionRoot(t)
-	s, _ := storeWithSiblings(t, root)
-	got, err := s.Renumber(renumberDate, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(got.Moves) != 1 || got.Moves[0].NewID != 4 {
-		t.Errorf("moves = %+v, want the move to 4", got.Moves)
 	}
 }

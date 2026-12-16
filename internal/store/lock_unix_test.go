@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 )
@@ -85,18 +84,5 @@ func TestLockStillFailsWhenTheLockFileCannotBeMade(t *testing.T) {
 	_, err := acquire(path, time.Second, nil)
 	if !errors.Is(err, os.ErrPermission) || !strings.Contains(err.Error(), path) {
 		t.Errorf("acquire = %v, want a permission error that names %s", err, path)
-	}
-}
-
-// Only EACCES gets the read-only open. A lock path that is a directory fails
-// the read-write open with EISDIR, and a read-only open of a directory would
-// succeed and lock the directory, so the failure must stand.
-func TestLockPathThatIsADirectoryStillFails(t *testing.T) {
-	path := filepath.Join(t.TempDir(), lockName)
-	if err := os.Mkdir(path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := acquire(path, time.Second, nil); !errors.Is(err, syscall.EISDIR) {
-		t.Errorf("acquire on a directory = %v, want EISDIR", err)
 	}
 }

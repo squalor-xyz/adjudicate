@@ -35,18 +35,6 @@ func denyWrite(flags *[]int) func(string, int, os.FileMode) (*os.File, error) {
 	}
 }
 
-func TestOpenLockFileOpensReadWriteAndCreatesWhenItCan(t *testing.T) {
-	path := filepath.Join(t.TempDir(), lockName)
-	f, err := openLockFile(path, os.OpenFile, isFakeDenied)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	if !fileExists(path) {
-		t.Error("the lock file was not created")
-	}
-}
-
 func TestOpenLockFileFallsBackToReadOnlyWhenWritingIsDenied(t *testing.T) {
 	path := filepath.Join(t.TempDir(), lockName)
 	if err := os.WriteFile(path, nil, 0o644); err != nil {

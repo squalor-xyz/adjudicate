@@ -135,32 +135,52 @@ func TestCreateKeepsTheLockFileInTheStoreDirectory(t *testing.T) {
 	}
 }
 
-// Create leaves nothing holding the lock, whichever way it ends.
+// Create and Renumber leave nothing holding the lock, whichever way they end.
 func TestCreateReleasesTheLock(t *testing.T) {
+	create := func(r model.Record) func(*Store) error {
+		return func(s *Store) error {
+			_, err := s.Create(r)
+			return err
+		}
+	}
+	renumber := func(s *Store) error {
+		_, err := s.Renumber(renumberDate, false)
+		return err
+	}
 	tests := []struct {
 		name    string
+		fixture string // a testdata store to copy; "" for an empty one
 		prepare func(s *Store)
-		rec     model.Record
+		call    func(s *Store) error
 		wantErr bool
 	}{
-		{"created", func(*Store) {}, question(0, "t"), false},
-		{"the name is taken every time", func(s *Store) {
+		{"created", "", func(*Store) {}, create(question(0, "t")), false},
+		{"the name is taken every time", "", func(s *Store) {
 			s.beforeLink = func(path string) { writeFile(t, path, "taken\n") }
-		}, question(0, "t"), true},
+		}, create(question(0, "t")), true},
 		// Valid for the ID it is checked with first, invalid for the ID the
 		// empty store gives it: the error comes with the lock held.
-		{"invalid for the ID it gets", func(*Store) {}, func() model.Record {
+		{"invalid for the ID it gets", "", func(*Store) {}, create(func() model.Record {
 			r := question(0, "t")
 			r.Supersedes = []int{1}
 			return r
-		}(), true},
+		}()), true},
+		{"renumbered", "collision", func(*Store) {}, renumber, false},
+		{"a move fails", "collision", func(s *Store) {
+			s.beforeRemove = func(oldPath, newPath string) error { return errors.New("disk on fire") }
+		}, renumber, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			root := t.TempDir()
+			var root string
+			if tt.fixture != "" {
+				root = fixture(t, tt.fixture)
+			} else {
+				root = t.TempDir()
+			}
 			s := mustOpen(t, root)
 			tt.prepare(s)
-			_, err := s.Create(tt.rec)
+			err := tt.call(s)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, tt.wantErr)
 			}
@@ -176,34 +196,62 @@ func TestCreateReleasesTheLock(t *testing.T) {
 }
 
 // A lock held by someone else for longer than the writer will wait is an
-// error that names the lock file, and nothing is written (C32).
+// error that names the lock file, and nothing is written (C32). Renumber takes
+// the same lock (C114), so it moves nothing either.
 func TestCreateFailsWhenTheLockStaysHeld(t *testing.T) {
-	root := t.TempDir()
-	holder, s := mustOpen(t, root), mustOpen(t, root)
-	unlock, err := holder.lock()
-	if err != nil {
-		t.Fatal(err)
+	tests := []struct {
+		name    string
+		fixture string // a testdata store to copy; "" for an empty one
+		write   func(s *Store) (moved int, err error)
+	}{
+		{"create", "", func(s *Store) (int, error) {
+			_, err := s.Create(question(0, "Never written"))
+			return 0, err
+		}},
+		{"renumber", "collision", func(s *Store) (int, error) {
+			res, err := s.Renumber(renumberDate, false)
+			return len(res.Moves), err
+		}},
 	}
-	defer unlock()
-	s.lockTimeout = 50 * time.Millisecond
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var root string
+			if tt.fixture != "" {
+				root = fixture(t, tt.fixture)
+			} else {
+				root = t.TempDir()
+			}
+			holder, s := mustOpen(t, root), mustOpen(t, root)
+			unlock, err := holder.lock()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer unlock()
+			s.lockTimeout = 50 * time.Millisecond
+			before := tree(t, root)
 
-	start := time.Now()
-	_, err = s.Create(question(0, "Never written"))
-	if err == nil {
-		t.Fatal("Create succeeded while another process held the lock")
-	}
-	lockPath := filepath.Join(s.Dir(), ".adj.lock")
-	if !strings.Contains(err.Error(), lockPath) {
-		t.Errorf("err = %v, want it to name %s", err, lockPath)
-	}
-	if !strings.Contains(err.Error(), "still held by another process after") || strings.Contains(err.Error(), "adj process") {
-		t.Errorf("err = %v, want \"still held by another process after\" (the holder need not be adj)", err)
-	}
-	if time.Since(start) > waitFor {
-		t.Errorf("Create waited %v for a 50ms timeout", time.Since(start))
-	}
-	if got := names(t, s.Dir()); len(got) != 0 {
-		t.Errorf("files = %v, want no record and no temporary file", got)
+			start := time.Now()
+			moved, err := tt.write(s)
+			if err == nil {
+				t.Fatal("the write succeeded while another process held the lock")
+			}
+			lockPath := filepath.Join(s.Dir(), ".adj.lock")
+			if !strings.Contains(err.Error(), lockPath) {
+				t.Errorf("err = %v, want it to name %s", err, lockPath)
+			}
+			if !strings.Contains(err.Error(), "still held by another process after") || strings.Contains(err.Error(), "adj process") {
+				t.Errorf("err = %v, want \"still held by another process after\" (the holder need not be adj)", err)
+			}
+			if time.Since(start) > waitFor {
+				t.Errorf("the write waited %v for a 50ms timeout", time.Since(start))
+			}
+			if moved != 0 {
+				t.Errorf("moved %d, want none", moved)
+			}
+			if !reflect.DeepEqual(tree(t, root), before) {
+				t.Error("the store changed without the lock: no record or temporary file may be left")
+			}
+		})
 	}
 }
 
@@ -241,53 +289,6 @@ func TestRenumberHoldsTheLockWhileItMovesRecords(t *testing.T) {
 	want := []string{"0001-intro.md", "0002-alpha.md", "0003-zzz-early.md", "0004-beta.md", "0005-mmm-mid.md", "0006-aaa-late.md", "0007-newcomer.md"}
 	if !reflect.DeepEqual(names(t, first.Dir()), want) {
 		t.Errorf("files = %v, want %v", names(t, first.Dir()), want)
-	}
-}
-
-// A renumber that cannot get the lock changes nothing and names the lock file.
-func TestRenumberFailsWhenTheLockStaysHeld(t *testing.T) {
-	root := fixture(t, "collision")
-	holder, s := mustOpen(t, root), mustOpen(t, root)
-	unlock, err := holder.lock()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer unlock()
-	s.lockTimeout = 50 * time.Millisecond
-	before := tree(t, root)
-
-	res, err := s.Renumber(renumberDate, false)
-	lockPath := filepath.Join(s.Dir(), ".adj.lock")
-	if err == nil || !strings.Contains(err.Error(), lockPath) {
-		t.Fatalf("err = %v, want one that names %s", err, lockPath)
-	}
-	if len(res.Moves) != 0 {
-		t.Errorf("moves = %+v, want none", res.Moves)
-	}
-	if !reflect.DeepEqual(tree(t, root), before) {
-		t.Error("Renumber changed the store without the lock")
-	}
-}
-
-// Renumber releases the lock when a move fails, as it does when all succeed.
-func TestRenumberReleasesTheLock(t *testing.T) {
-	for _, fail := range []bool{false, true} {
-		root := fixture(t, "collision")
-		s := mustOpen(t, root)
-		if fail {
-			s.beforeRemove = func(oldPath, newPath string) error { return errors.New("disk on fire") }
-		}
-		_, err := s.Renumber(renumberDate, false)
-		if (err != nil) != fail {
-			t.Fatalf("fail=%v: err = %v", fail, err)
-		}
-		other := mustOpen(t, root)
-		other.lockTimeout = 300 * time.Millisecond
-		unlock, err := other.lock()
-		if err != nil {
-			t.Fatalf("fail=%v: the lock is still held after Renumber: %v", fail, err)
-		}
-		unlock()
 	}
 }
 

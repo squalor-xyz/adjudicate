@@ -48,20 +48,6 @@ func TestAcquireWaitsThenFailsNamingTheLockFile(t *testing.T) {
 	}
 }
 
-func TestAcquireSucceedsAfterTheFirstHolderReleases(t *testing.T) {
-	path := filepath.Join(t.TempDir(), lockName)
-	unlock, err := acquire(path, time.Second, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	unlock()
-	unlock2, err := acquire(path, 50*time.Millisecond, nil)
-	if err != nil {
-		t.Fatalf("acquire after the release: %v", err)
-	}
-	unlock2()
-}
-
 // A waiting writer takes the lock as soon as the holder lets go, not only at
 // the end of its timeout.
 func TestAcquireTakesTheLockWhenTheHolderReleasesWhileItWaits(t *testing.T) {

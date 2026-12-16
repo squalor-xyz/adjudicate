@@ -76,29 +76,6 @@ func TestRenumberRefusesNarrowLinksToACollidingID(t *testing.T) {
 	}
 }
 
-// A new ID is never one that a narrow link names without a file (C155): the
-// moved record would otherwise become the target of that link.
-func TestRenumberSkipsIDsNamedByNarrowLinks(t *testing.T) {
-	root := t.TempDir()
-	dir := filepath.Join(root, "decisions")
-	seed(t, dir, "0001-a.md", question(1, "A"))
-	b := question(1, "B")
-	b.Created = "2026-10-02"
-	seed(t, dir, "0001-b.md", b)
-	x := decidedRecord(2, "X")
-	x.NarrowedBy = []model.Narrowing{{ID: 3, Scope: "s"}}
-	seed(t, dir, "0002-x.md", x)
-	y := decidedRecord(4, "Y")
-	y.Narrows = []int{5}
-	seed(t, dir, "0004-y.md", y)
-	s := mustOpen(t, root)
-
-	got, err := s.Renumber(renumberDate, false)
-	if err != nil || len(got.Moves) != 1 || got.Moves[0].NewID != 6 {
-		t.Errorf("Renumber = %+v, %v; want the move to ID 6 (3 and 5 are named by narrow links)", got.Moves, err)
-	}
-}
-
 // Create does not take an ID that a narrow link names without a file.
 func TestCreateSkipsIDsNamedByNarrowLinks(t *testing.T) {
 	root := t.TempDir()
