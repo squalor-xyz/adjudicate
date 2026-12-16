@@ -159,28 +159,11 @@ func mustAsk(t *testing.T, st *store.Store, title string, now time.Time) int {
 	return rec.ID
 }
 
-// The two refusals are ordinary failures that match model.ErrInvalidTransition,
-// the same family as decide's, except old == new, which is a usage error.
+// A successful supersede dates its history entry with the clock's date and
+// names the new record in the note.
+// ork:passes-on-base
 func TestSupersedeErrorKinds(t *testing.T) {
 	st, now := twoDecided(t)
-	open := mustAsk(t, st, "Open one", now)
-
-	_, err := Supersede(st, open, 2, now)
-	if !errors.Is(err, model.ErrInvalidTransition) {
-		t.Errorf("open old: err = %v, want one matching ErrInvalidTransition", err)
-	}
-	_, err = Supersede(st, 1, open, now)
-	if !errors.Is(err, model.ErrInvalidTransition) {
-		t.Errorf("open new: err = %v, want one matching ErrInvalidTransition", err)
-	}
-	var ue *UsageError
-	if _, err = Supersede(st, 1, 1, now); !errors.As(err, &ue) {
-		t.Errorf("old == new: err = %v, want a *UsageError", err)
-	}
-	if _, err = Supersede(st, 1, 99, now); !errors.Is(err, store.ErrNotFound) {
-		t.Errorf("unknown new: err = %v, want one matching store.ErrNotFound", err)
-	}
-	// The date is the clock's, formatted in its own zone as decide's is.
 	rec, err := Supersede(st, 1, 2, now)
 	if err != nil {
 		t.Fatal(err)

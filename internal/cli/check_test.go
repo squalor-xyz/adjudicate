@@ -324,6 +324,7 @@ func TestCheckListedInTheMainUsage(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
 func TestCheckBadArgumentsAreUsageErrors(t *testing.T) {
 	root := seedCheck(t)
 	tests := []struct {
@@ -335,6 +336,7 @@ func TestCheckBadArgumentsAreUsageErrors(t *testing.T) {
 		{name: "two arguments", args: []string{"check", "storage", "engine"}, wantErr: "quote"},
 		{name: "blank query", args: []string{"check", "  "}, wantErr: "blank"},
 		{name: "empty query", args: []string{"check", ""}, wantErr: "blank"},
+		{name: "tab, newline and space", args: []string{"check", "\t\n "}, wantErr: "blank"},
 		{name: "unknown flag", args: []string{"check", "--nope", "x"}, wantErr: "nope"},
 		{name: "list filter is not a check flag", args: []string{"check", "--status", "open", "x"}, wantErr: "status"},
 	}

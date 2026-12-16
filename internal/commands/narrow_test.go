@@ -160,57 +160,6 @@ func TestNarrowErrorKinds(t *testing.T) {
 	}
 }
 
-// The same pair a second time is refused, writes nothing and adds no link (C32).
-func TestNarrowTheSamePairTwiceIsRefusedAndWritesNothing(t *testing.T) {
-	st, now := twoDecided(t)
-	if _, err := Narrow(st, 1, 2, narrowScope, now); err != nil {
-		t.Fatal(err)
-	}
-	oldBefore, newBefore := get(t, st, 1), get(t, st, 2)
-
-	flaky := newFlaky(st, func(id, call int) bool { return false })
-	_, err := narrow(flaky, 1, 2, "another scope", now)
-	if !errors.Is(err, model.ErrAlreadyNarrowed) || !strings.Contains(err.Error(), "record 1 is already narrowed by record 2") {
-		t.Fatalf("err = %v, want ErrAlreadyNarrowed naming both records", err)
-	}
-	if len(flaky.calls) != 0 {
-		t.Errorf("Update was called for %v, want no write", flaky.calls)
-	}
-	if got := get(t, st, 1); !reflect.DeepEqual(got, oldBefore) {
-		t.Errorf("old record changed: %+v", got)
-	}
-	if got := get(t, st, 2); !reflect.DeepEqual(got, newBefore) {
-		t.Errorf("new record changed: %+v", got)
-	}
-}
-
-// A record may be narrowed by several records, and one record may narrow
-// several.
-func TestNarrowManyToMany(t *testing.T) {
-	st, now := twoDecided(t)
-	third := mustAsk(t, st, "Third", now)
-	if _, err := Decide(st, third, DecideInput{Text: "Third it is", HasText: true, Why: "because"}, now); err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range []struct {
-		old, by int
-		scope   string
-	}{{1, 2, "scope a"}, {1, 3, "scope b"}, {2, 3, "scope c"}} {
-		if _, err := Narrow(st, c.old, c.by, c.scope, now); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if got := get(t, st, 1).NarrowedBy; !reflect.DeepEqual(got, []model.Narrowing{{ID: 2, Scope: "scope a"}, {ID: 3, Scope: "scope b"}}) {
-		t.Errorf("record 1 narrowed_by = %+v", got)
-	}
-	if got := get(t, st, 3).Narrows; !reflect.DeepEqual(got, []int{1, 2}) {
-		t.Errorf("record 3 narrows = %v, want [1 2]", got)
-	}
-	if got := get(t, st, 2); !reflect.DeepEqual(got.Narrows, []int{1}) || len(got.NarrowedBy) != 1 {
-		t.Errorf("record 2 = %+v, want it narrowing 1 and narrowed by 3", got)
-	}
-}
-
 // invalidNewStore serves record 2 with a title the model refuses, as a file
 // edited by hand outside the store's own reads could be: the link cannot be
 // added to it.

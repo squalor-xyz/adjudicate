@@ -173,6 +173,7 @@ func TestNarrowShowsTheLinkBothWays(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
 func TestNarrowOneRecordCanBeNarrowedByManyAndNarrowManyRecords(t *testing.T) {
 	root := seedNarrow(t)
 	for _, args := range [][]string{
@@ -189,6 +190,12 @@ func TestNarrowOneRecordCanBeNarrowedByManyAndNarrowManyRecords(t *testing.T) {
 	}
 	if got := recordByID(t, root, 3).Narrows; !reflect.DeepEqual(got, []int{1, 2}) {
 		t.Errorf("record 3 narrows = %v, want [1 2]", got)
+	}
+	if got := recordByID(t, root, 2).Narrows; !reflect.DeepEqual(got, []int{1}) {
+		t.Errorf("record 2 narrows = %v, want [1]", got)
+	}
+	if got := recordByID(t, root, 2).NarrowedBy; !reflect.DeepEqual(got, []model.Narrowing{{ID: 3, Scope: "scope three, on two"}}) {
+		t.Errorf("record 2 narrowed_by = %+v", got)
 	}
 	show := run(testEnv(root), "", "show", "1").stdout
 	if !strings.Contains(show, "Narrowed by: 2 (scope two)\nNarrowed by: 3 (scope three)\n") {

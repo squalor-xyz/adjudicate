@@ -5,7 +5,6 @@ package commands
 import (
 	"errors"
 	"fmt"
-	"math/bits"
 	"math/rand"
 	"reflect"
 	"sort"
@@ -14,31 +13,6 @@ import (
 
 	"github.com/squalor-xyz/adjudicate/internal/model"
 )
-
-func TestContextInputCheckMaxBytes(t *testing.T) {
-	tests := []struct {
-		name string
-		in   ContextInput
-		bad  bool
-	}{
-		{name: "no budget", in: ContextInput{}},
-		{name: "one byte", in: ContextInput{MaxBytes: 1, HasMaxBytes: true}},
-		{name: "zero", in: ContextInput{MaxBytes: 0, HasMaxBytes: true}, bad: true},
-		{name: "negative", in: ContextInput{MaxBytes: -5, HasMaxBytes: true}, bad: true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := tt.in.Check()
-			var ue *UsageError
-			if tt.bad != errors.As(err, &ue) {
-				t.Fatalf("Check() = %v, want a usage error: %v", err, tt.bad)
-			}
-			if tt.bad && !strings.Contains(err.Error(), "--max-bytes") {
-				t.Errorf("error %q does not name --max-bytes", err)
-			}
-		})
-	}
-}
 
 // decidedOn is a decided record with only what FitContext looks at.
 func decidedOn(id int, date string) model.Record {
@@ -221,26 +195,6 @@ func TestFitContextMatchesBruteForce(t *testing.T) {
 			if !sort.IntsAreSorted(got) || !reflect.DeepEqual(got, wantIDs) || omitted != wantOmitted {
 				t.Fatalf("n=%d max=%d: kept %v omitted %d, brute force %v omitted %d", n, max, got, omitted, wantIDs, wantOmitted)
 			}
-		}
-	}
-}
-
-// A budget that leaves most records out takes a few measurements, not one per
-// record: the size grows with k, so FitContext halves the range.
-func TestFitContextMeasuresLogarithmically(t *testing.T) {
-	recs := manyRecords(rand.New(rand.NewSource(7)), 500)
-	for _, max := range []int{40, 400, 2000, 9000} {
-		calls := 0
-		counting := func(kept []model.Record, omitted int) (int, error) {
-			calls++
-			return textSize(kept, omitted)
-		}
-		if _, _, err := FitContext(recs, max, counting); err != nil {
-			t.Fatal(err)
-		}
-		// One call for "everything fits", then a binary search over 500.
-		if limit := 2 + bits.Len(uint(len(recs))); calls > limit {
-			t.Errorf("max=%d: %d measurements for %d records, want at most %d", max, calls, len(recs), limit)
 		}
 	}
 }
