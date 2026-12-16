@@ -5,69 +5,11 @@ package render
 import (
 	"bytes"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/adjudicate/internal/model"
 )
-
-// contextRecords are the four decided records of the golden files. They carry
-// fields that the context output must leave out (tags, context, options,
-// consequences, history, body), so the golden files show that nothing else of
-// a record is printed.
-func contextRecords() []model.Record {
-	dec := func(id int, title, key, decision, rationale string) model.Record {
-		return model.Record{
-			ID: id, Title: title, Status: model.StatusDecided, Key: key,
-			Tags: []string{"infra"}, AskedBy: "claude-opus", DecidedBy: "owner",
-			Created: "2026-03-04", DecidedAt: "2026-03-05", Context: "why we ask",
-			Options:      []model.Option{{Label: "a", Summary: "Use A", Tradeoffs: "slow"}},
-			Decision:     decision,
-			Rationale:    rationale,
-			Consequences: "later",
-			Refs:         []string{"ref"},
-			History:      []model.HistoryEntry{{Date: "2026-03-04", Event: model.EventAsk}},
-			Body:         "Notes.\n",
-		}
-	}
-	return []model.Record{
-		dec(2, "Cache layer", "storage.cache", "redis", "fast"),
-		dec(6, "Database", "storage.db", "sqlite", "embedded\nno server to run"),
-		dec(7, "Logging format", "", "Use JSON lines.\nOne object per line.", "easy to grep"),
-		dec(8, "UI theme", "ui.theme", "dark", "looks good"),
-	}
-}
-
-func golden(t *testing.T, name string) string {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Join("testdata", name))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
-func TestContextTextMatchesTheGoldenFile(t *testing.T) {
-	var buf bytes.Buffer
-	if err := ContextText(&buf, contextRecords()); err != nil {
-		t.Fatal(err)
-	}
-	if got, want := buf.String(), golden(t, "context.md"); got != want {
-		t.Errorf("ContextText =\n%s\nwant testdata/context.md\n%s", got, want)
-	}
-}
-
-func TestContextJSONMatchesTheGoldenFile(t *testing.T) {
-	var buf bytes.Buffer
-	if err := ContextJSON(&buf, contextRecords()); err != nil {
-		t.Fatal(err)
-	}
-	if got, want := buf.String(), golden(t, "context.json"); got != want {
-		t.Errorf("ContextJSON =\n%s\nwant testdata/context.json\n%s", got, want)
-	}
-}
 
 func TestContextTextShape(t *testing.T) {
 	dec := func(decision, rationale string) model.Record {
@@ -88,6 +30,13 @@ func TestContextTextShape(t *testing.T) {
 			{ID: 9, Title: "Nine", Decision: "n", Rationale: "r"},
 			{ID: 4, Title: "Four", Decision: "f", Rationale: "r"},
 		}, want: "- 9 Nine: n\n  Rationale: r\n- 4 Four: f\n  Rationale: r\n"},
+		{name: "no field but the ID, title, decision and rationale is printed", recs: []model.Record{{
+			ID: 3, Title: "T", Status: model.StatusDecided, Created: "2026-03-04", Decision: "yes", Rationale: "because",
+			AskedBy: "claude-opus", Context: "why we ask", Consequences: "later", Body: "Notes.\n",
+			Refs: []string{"ref"}, Tags: []string{"infra"},
+			Options: []model.Option{{Label: "a", Summary: "Use A", Tradeoffs: "slow"}},
+			History: []model.HistoryEntry{{Date: "2026-03-04", Event: model.EventAsk}},
+		}}, want: "- 3 T: yes\n  Rationale: because\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -128,6 +77,21 @@ func TestContextJSONShape(t *testing.T) {
 	}
 	if strings.Contains(got, `"key"`) {
 		t.Errorf("a record with no key has a key entry:\n%s", got)
+	}
+
+	buf.Reset()
+	full := model.Record{
+		ID: 3, Title: "T", Status: model.StatusDecided, Created: "2026-03-04", Decision: "yes", Rationale: "because",
+		AskedBy: "claude-opus", Context: "why we ask", Consequences: "later", Body: "Notes.\n",
+		Refs: []string{"ref"}, Tags: []string{"infra"},
+		Options: []model.Option{{Label: "a", Summary: "Use A", Tradeoffs: "slow"}},
+		History: []model.HistoryEntry{{Date: "2026-03-04", Event: model.EventAsk}},
+	}
+	if err := ContextJSON(&buf, []model.Record{full}); err != nil {
+		t.Fatal(err)
+	}
+	if want := "{\n  \"decisions\": [\n    {\n      \"id\": 3,\n      \"title\": \"T\",\n      \"decision\": \"yes\",\n      \"rationale\": \"because\"\n    }\n  ]\n}\n"; buf.String() != want {
+		t.Errorf("ContextJSON = %q, want %q", buf.String(), want)
 	}
 }
 

@@ -4398,10 +4398,25 @@
       "id": "S63",
       "title": "Cut tests: internal/render",
       "short_title": "Cut tests: internal/render",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "68ce6a7f-84a3-4c45-8e92-6a377ec08599",
+          "kind": "",
+          "text": "**2026-12-16** — S63 cuts four duplicate render tests and their two helpers, merges the two trailing-line-break tests into one nine-row table, and adds the omission check (adj 25) to TestContextTextShape and TestContextJSONShape; all tests pass and both new assertions go red under a mutation.",
+          "created_at": "2026-12-16T22:05:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -4419,7 +4434,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
