@@ -291,39 +291,6 @@ func TestNarrowedByStaysStrictInside(t *testing.T) {
 	}
 }
 
-// Every other transition leaves the narrow links as they are: a decided,
-// narrowed record can still be superseded, amended or renumbered.
-func TestOtherChangesLeaveTheNarrowLinksAlone(t *testing.T) {
-	base := func() Record {
-		r := amendable(StatusDecided)
-		r.NarrowedBy = []Narrowing{{ID: 4, Scope: "s"}}
-		r.Narrows = []int{5}
-		return r
-	}
-	tests := []struct {
-		name  string
-		apply func(*Record) error
-	}{
-		{"supersede", func(r *Record) error { return Supersede(r, 7, testDate) }},
-		{"link supersedes", func(r *Record) error { return LinkSupersedes(r, 7, testDate) }},
-		{"amend", func(r *Record) error {
-			return Amend(r, Amendment{Title: sp("Other"), Rationale: sp("new why")}, testDate)
-		}},
-		{"renumber", func(r *Record) error { return Renumber(r, 9, testDate) }},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			r := base()
-			if err := tt.apply(&r); err != nil {
-				t.Fatal(err)
-			}
-			if !reflect.DeepEqual(r.NarrowedBy, []Narrowing{{ID: 4, Scope: "s"}}) || !reflect.DeepEqual(r.Narrows, []int{5}) {
-				t.Errorf("narrowed_by = %+v, narrows = %v, want them unchanged", r.NarrowedBy, r.Narrows)
-			}
-		})
-	}
-}
-
 // Narrow and LinkNarrows do not share a backing array with the record they
 // were given: a failed later step cannot see half a change.
 func TestNarrowDoesNotAliasTheOriginalLinks(t *testing.T) {

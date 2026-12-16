@@ -10,6 +10,7 @@ import (
 // A history entry with a value of the wrong type gives an error in plain words:
 // the key, the type it must have and the type it has. It names no Go type and
 // no Go struct field (S39).
+// ork:passes-on-base
 func TestHistoryTypeErrorsNameTheKeyAndTheExpectedType(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -26,6 +27,7 @@ func TestHistoryTypeErrorsNameTheKeyAndTheExpectedType(t *testing.T) {
 		{"was options a string", `{"date":"2026-10-01","event":"amend","was":{"options":"a"}}`, `history entry: was: "options" must be an array, got a string`},
 		{"entry an array", `[]`, `history entry: want a JSON object, got an array`},
 		{"entry a number", `7`, `history entry: want a JSON object, got a number`},
+		{"entry a string", `"x"`, `history entry: want a JSON object, got a string`},
 		{"was a string", `{"date":"2026-10-01","event":"amend","was":"text"}`, `history entry: was: want a JSON object, got a string`},
 	}
 	for _, tt := range tests {
@@ -38,7 +40,7 @@ func TestHistoryTypeErrorsNameTheKeyAndTheExpectedType(t *testing.T) {
 			if !strings.Contains(msg, tt.want) {
 				t.Errorf("error %q does not contain %q", msg, tt.want)
 			}
-			for _, leak := range []string{"Go struct field", "model.", "cannot unmarshal", "of type", "json:"} {
+			for _, leak := range []string{"Go struct field", "model.", "cannot unmarshal", "of type", "json:", "knownEntry", "map[", "jsontext", "RawMessage", "field ."} {
 				if strings.Contains(msg, leak) {
 					t.Errorf("error %q mentions %q", msg, leak)
 				}

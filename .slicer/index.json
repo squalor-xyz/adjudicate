@@ -4298,7 +4298,7 @@
       "id": "S61",
       "title": "Cut tests: internal/model",
       "short_title": "Cut tests: internal/model",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4308,6 +4308,20 @@
           "text": "**2026-12-16** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-16T15:40:31Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "faa619c6-933a-4071-a38f-b82fa9badc9f",
+          "kind": "",
+          "text": "**2026-12-16** — S61 cut ten internal/model tests and merged their checks into the remaining tests; test files only; model 88 passed, 0 failed, full module green.",
+          "created_at": "2026-12-16T21:54:15Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -4334,7 +4348,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

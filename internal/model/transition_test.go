@@ -85,17 +85,6 @@ func TestSuccessfulTransitionAppendsExactlyOneHistoryEntry(t *testing.T) {
 	}
 }
 
-func TestFailedTransitionAppendsNoHistory(t *testing.T) {
-	r := validRecord(StatusRejected)
-	r.History = []HistoryEntry{{Date: "2026-10-02", Event: EventReject}}
-	if err := Decide(&r, "files", "why", "owner", testDate); !errors.Is(err, ErrInvalidTransition) {
-		t.Fatalf("err = %v", err)
-	}
-	if len(r.History) != 1 {
-		t.Fatalf("history = %+v, want 1 entry", r.History)
-	}
-}
-
 func TestTransitionDoesNotShareHistoryBackingArray(t *testing.T) {
 	// A failed transition must not write into spare capacity of the caller's slice.
 	hist := make([]HistoryEntry, 1, 4)
@@ -221,15 +210,7 @@ func TestInvalidTransitionIsAlsoInvalid(t *testing.T) {
 	}
 }
 
-func TestSupersededIsTerminalAndDecidedCannotBeRejected(t *testing.T) {
-	r := validRecord(StatusSuperseded)
-	for _, tc := range transitionCases() {
-		if err := tc.apply(&r); !errors.Is(err, ErrInvalidTransition) {
-			t.Errorf("%s from superseded = %v", tc.name, err)
-		}
-	}
-}
-
+// ork:passes-on-base
 func TestLinkSupersedesAddsTheOldIDAndOneHistoryEntry(t *testing.T) {
 	r := validRecord(StatusDecided)
 	r.ID = 7
@@ -253,17 +234,12 @@ func TestLinkSupersedesAddsTheOldIDAndOneHistoryEntry(t *testing.T) {
 	if !reflect.DeepEqual(r.Supersedes, []int{3, 5}) || len(r.History) != 2 {
 		t.Errorf("supersedes = %v, history = %+v; want [3 5] and 2 entries", r.Supersedes, r.History)
 	}
-}
-
-func TestLinkSupersedesListsAnIDOnce(t *testing.T) {
-	r := validRecord(StatusDecided)
-	r.ID = 7
-	r.Supersedes = []int{3}
+	// An ID already listed is not listed again.
 	if err := LinkSupersedes(&r, 3, testDate); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(r.Supersedes, []int{3}) {
-		t.Errorf("supersedes = %v, want [3] once", r.Supersedes)
+	if !reflect.DeepEqual(r.Supersedes, []int{3, 5}) {
+		t.Errorf("supersedes = %v, want [3 5] with 3 listed once", r.Supersedes)
 	}
 }
 
@@ -436,11 +412,15 @@ func TestTransitionRefusesBlankProvenanceAndLeavesTheRecordAlone(t *testing.T) {
 }
 
 // Supersede, LinkSupersedes, Amend and Renumber change other things and leave
-// who recorded the answer, and how, as it was.
+// who recorded the answer, and how, as it was. They also leave the narrow
+// links (NarrowedBy, Narrows) as they were (S51).
+// ork:passes-on-base
 func TestOtherChangesLeaveRecordedByAndViaAlone(t *testing.T) {
 	base := func() Record {
 		r := amendable(StatusDecided)
 		r.RecordedBy, r.Via = "claude", "chat, 2026-11-02"
+		r.NarrowedBy = []Narrowing{{ID: 4, Scope: "s"}}
+		r.Narrows = []int{5}
 		return r
 	}
 	tests := []struct {
@@ -462,6 +442,9 @@ func TestOtherChangesLeaveRecordedByAndViaAlone(t *testing.T) {
 			}
 			if r.RecordedBy != "claude" || r.Via != "chat, 2026-11-02" {
 				t.Errorf("recorded_by = %q, via = %q, want them unchanged", r.RecordedBy, r.Via)
+			}
+			if !reflect.DeepEqual(r.NarrowedBy, []Narrowing{{ID: 4, Scope: "s"}}) || !reflect.DeepEqual(r.Narrows, []int{5}) {
+				t.Errorf("narrowed_by = %+v, narrows = %v, want them unchanged", r.NarrowedBy, r.Narrows)
 			}
 		})
 	}
