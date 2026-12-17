@@ -177,18 +177,6 @@ func TestInboxRefBlankBeforeStore(t *testing.T) {
 	})
 }
 
-func TestInboxRefHelp(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "inbox", "--help")
-	if r.code != 0 || !strings.Contains(r.stdout, "\n  --ref REF    only questions with this exact ref") {
-		t.Errorf("help does not name --ref: exit %d\n%s", r.code, r.stdout)
-	}
-	for _, line := range strings.Split(r.stdout, "\n")[:3] {
-		if !strings.Contains(line, "--ref REF") {
-			t.Errorf("synopsis line %q does not name --ref", line)
-		}
-	}
-}
-
 // --all applies the filter in each repo; a repo with no match keeps its header.
 func TestInboxAllRefFilter(t *testing.T) {
 	env, path, first := reposEnv(t)

@@ -422,13 +422,6 @@ func TestAmendBadArguments(t *testing.T) {
 	})
 }
 
-func TestUsageListsAmend(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(r.stdout, "adj amend") {
-		t.Errorf("usage does not mention adj amend:\n%s", r.stdout)
-	}
-}
-
 // A record file with a duplicate ID behaves as it does for the other commands
 // that go through store.Get and store.Update: the amend fails, names the
 // problem and changes no file.

@@ -149,18 +149,6 @@ func TestSupersedeOneRecordCanReplaceSeveral(t *testing.T) {
 	}
 }
 
-func TestSupersedeFlagPositionAndRoot(t *testing.T) {
-	root := seedSupersede(t)
-	// --by before OLD, and --root instead of the injected root.
-	env := testEnv("")
-	if r := run(env, "", "supersede", "--root", root, "--by", "2", "1"); r.code != 0 || r.stdout != "1\n" {
-		t.Fatalf("exit %d, stdout %q, stderr %q; want exit 0 and \"1\\n\"", r.code, r.stdout, r.stderr)
-	}
-	if got := recordByID(t, root, 1); got.Status != model.StatusSuperseded || got.SupersededBy != 2 {
-		t.Errorf("record 1 = %+v, want superseded by 2", got)
-	}
-}
-
 func TestSupersedeRefusesWhatItCannotDoAndWritesNothing(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -222,33 +210,5 @@ func TestSupersedeTwiceFailsTheSecondTime(t *testing.T) {
 	}
 	if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
 		t.Errorf("the store changed on the refused second supersede")
-	}
-}
-
-func TestSupersedeBadArgumentsBeatMissingInit(t *testing.T) {
-	root := t.TempDir() // no .adjudicate.json
-	before := snapshot(t, root)
-	if r := run(testEnv(root), "", "supersede", "1", "--by", "1"); r.code != 2 {
-		t.Errorf("equal IDs without init: exit %d, want 2 (usage error before the init check); stderr:\n%s", r.code, r.stderr)
-	}
-	r := run(testEnv(root), "", "supersede", "1", "--by", "2")
-	if r.code != 1 || !strings.Contains(r.stderr, "adj init") {
-		t.Errorf("no repo: exit %d, stderr:\n%s; want exit 1 telling the user to run adj init", r.code, r.stderr)
-	}
-	if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
-		t.Errorf("tree changed: %q", after)
-	}
-}
-
-func TestSupersedeHelpAndMainUsage(t *testing.T) {
-	env := testEnv(t.TempDir())
-	for _, flag := range []string{"--help", "-h"} {
-		r := run(env, "", "supersede", flag)
-		if r.code != 0 || !strings.HasPrefix(r.stdout, "usage: adj supersede OLD --by NEW") || r.stderr != "" {
-			t.Errorf("supersede %s: exit %d, stdout %q, stderr %q; want exit 0 and the usage on stdout", flag, r.code, r.stdout, r.stderr)
-		}
-	}
-	if main := run(env, "", "--help").stdout; !strings.Contains(main, "adj supersede") {
-		t.Errorf("main usage does not list adj supersede:\n%s", main)
 	}
 }

@@ -267,7 +267,6 @@ func TestImportADRFailures(t *testing.T) {
 	}{
 		{"folder does not exist", testEnv(root), []string{"import-adr", filepath.Join(root, "nope")}, "nope"},
 		{"folder outside the repo", testEnv(root), []string{"import-adr", outside}, "outside the repo root"},
-		{"no repo", testEnv(t.TempDir()), []string{"import-adr", outside}, "adj init"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -341,13 +340,6 @@ func TestImportADRHelp(t *testing.T) {
 		if !strings.Contains(r.stdout, want) {
 			t.Errorf("help does not mention %q:\n%s", want, r.stdout)
 		}
-	}
-}
-
-func TestImportADRListedInTheMainUsage(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(r.stdout, "adj import-adr ") {
-		t.Errorf("main usage does not list adj import-adr:\n%s", r.stdout)
 	}
 }
 

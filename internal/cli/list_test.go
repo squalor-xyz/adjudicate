@@ -114,17 +114,6 @@ func TestRefBlankBeforeStore(t *testing.T) {
 	}
 }
 
-func TestRefHelp(t *testing.T) {
-	for _, command := range []string{"list", "context"} {
-		t.Run(command, func(t *testing.T) {
-			r := run(testEnv(t.TempDir()), "", command, "--help")
-			if r.code != 0 || !strings.Contains(r.stdout, "--ref") {
-				t.Errorf("help missing --ref: exit %d, %s", r.code, r.stdout)
-			}
-		})
-	}
-}
-
 func TestContextRefBeforeBudget(t *testing.T) {
 	root := initRoot(t)
 	st, err := store.Open(root)

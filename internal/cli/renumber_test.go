@@ -209,20 +209,6 @@ func TestRenumberHelpAndBadArguments(t *testing.T) {
 	}
 }
 
-func TestRenumberWithoutARepo(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "renumber")
-	if r.code != 1 || r.stdout != "" || !strings.Contains(r.stderr, "adj init") {
-		t.Errorf("exit %d, stdout %q, stderr %q; want exit 1, no stdout and a hint to run adj init", r.code, r.stdout, r.stderr)
-	}
-}
-
-func TestRenumberListedInTheMainUsage(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(r.stdout, "adj renumber ") {
-		t.Errorf("main usage does not list adj renumber:\n%s", r.stdout)
-	}
-}
-
 // docs/json.md names every history event, the new one included.
 func TestDocsNameEveryHistoryEvent(t *testing.T) {
 	doc := docsText(t)

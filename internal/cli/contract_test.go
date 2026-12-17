@@ -202,16 +202,6 @@ func TestContractPinCreatesAMissingConfigLikeInit(t *testing.T) {
 			t.Errorf("list: %+v", r)
 		}
 	})
-	t.Run("with --root", func(t *testing.T) {
-		root := t.TempDir()
-		env := Env{Stop: root, Getwd: func() (string, error) { return "", fmt.Errorf("no cwd") }, Getenv: func(string) string { return "" }}
-		if r := run(env, "", "contract", "pin", "1", "--root", root); r.code != 0 {
-			t.Fatalf("pin: %+v", r)
-		}
-		if got := readConfig(t, root); got != pinnedConfig {
-			t.Errorf("config = %q, want %q", got, pinnedConfig)
-		}
-	})
 	t.Run("with no root and no repo, nothing is created", func(t *testing.T) {
 		bare := t.TempDir()
 		env := Env{Stop: bare, Getwd: func() (string, error) { return bare, nil }, Getenv: func(string) string { return "" }}
@@ -240,17 +230,6 @@ func TestContractPinCreatesAMissingConfigLikeInit(t *testing.T) {
 			t.Error("pin made a config in the subdirectory")
 		}
 	})
-}
-
-func TestContractUnpinNeedsARepo(t *testing.T) {
-	root := t.TempDir()
-	r := run(testEnv(root), "", "contract", "unpin")
-	if r.code != 1 || !strings.Contains(r.stderr, "no repo root found") {
-		t.Errorf("unpin = %+v, want exit 1 and no repo", r)
-	}
-	if entries, _ := os.ReadDir(root); len(entries) != 0 {
-		t.Errorf("unpin created %d entries", len(entries))
-	}
 }
 
 func TestContractPinAndUnpinRefuseAnInvalidConfig(t *testing.T) {
@@ -320,10 +299,6 @@ func TestContractHelpAndMainUsage(t *testing.T) {
 		if !strings.Contains(r.stdout, want) {
 			t.Errorf("contract usage does not mention %q:\n%s", want, r.stdout)
 		}
-	}
-	main := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(main.stdout, "adj contract") {
-		t.Errorf("the main usage does not list adj contract:\n%s", main.stdout)
 	}
 }
 

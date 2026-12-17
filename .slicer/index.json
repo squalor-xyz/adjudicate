@@ -4498,7 +4498,7 @@
       "id": "S65",
       "title": "Cut tests: internal/cli, cross-command tables and help",
       "short_title": "Cut tests: internal/cli, cross-command tables and help",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4508,6 +4508,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T00:07:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0abc3d2b-5e78-47cf-9a3e-3add23080abc",
+          "kind": "",
+          "text": "**2026-12-17** — The contract unpin row of TestEveryStoreCommandNeedsAnInitialisedRepo now checks the adj init hint on stderr as well as no repo root found, and dropping the hint at contract.go:65 turns that row red; go test ./... passes with 630 tests and vet and gofmt are clean.",
+          "created_at": "2026-12-17T00:45:27Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -4536,7 +4550,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

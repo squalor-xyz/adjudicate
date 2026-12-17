@@ -436,31 +436,6 @@ func TestJSONFailuresPrintTheErrorObject(t *testing.T) {
 	}
 }
 
-// The stderr text of the failures, as it was before the error object (S42).
-func TestJSONFailuresKeepTheirStderrText(t *testing.T) {
-	root := seedInbox(t)
-	env := testEnv(root)
-	tests := []struct {
-		args []string
-		want string
-	}{
-		{[]string{"show", "999", "--json"}, "adj show: record not found: id 999\n"},
-		{[]string{"--bogus", "--json"}, "adj: unknown flag \"--bogus\" before the command; only --root, --help and -h are accepted there\n" + usage},
-		{[]string{"show", "--bogus", "--json"}, "adj show: flag provided but not defined: -bogus\n" + showUsage},
-		{[]string{"context", "--format=json", "--max-bytes", "1"}, "adj context: --max-bytes 1 is too small: the shortest output is 38 bytes\n"},
-	}
-	for _, tt := range tests {
-		got := run(env, "", tt.args...)
-		if got.stderr != tt.want {
-			t.Errorf("%q: stderr = %q, want %q", tt.args, got.stderr, tt.want)
-		}
-	}
-	nr := run(testEnv(t.TempDir()), "", "list", "--json")
-	if !strings.HasPrefix(nr.stderr, "adj list: no repo root found: no .adjudicate.json in ") || !strings.HasSuffix(nr.stderr, "; run `adj init` first\n") {
-		t.Errorf("no repo: stderr = %q", nr.stderr)
-	}
-}
-
 // A failure that is not in JSON mode prints nothing on stdout, as before.
 func TestFailuresWithoutJSONPrintNothingOnStdout(t *testing.T) {
 	env := seededEnv(t)

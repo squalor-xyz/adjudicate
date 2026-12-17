@@ -254,37 +254,6 @@ func TestInitFailures(t *testing.T) {
 	}
 }
 
-func TestInitHelp(t *testing.T) {
-	root := t.TempDir()
-	r := run(testEnv(root), "", "init", "-h")
-	if r.code != 0 {
-		t.Errorf("exit code = %d, want 0", r.code)
-	}
-	if !strings.Contains(r.stdout, "usage: adj init") {
-		t.Errorf("stdout = %q, want the init usage", r.stdout)
-	}
-	if r.stderr != "" {
-		t.Errorf("stderr = %q, want empty", r.stderr)
-	}
-	if got := snapshot(t, root); len(got) != 0 {
-		t.Errorf("help created %q", got)
-	}
-}
-
-func TestRootFlagOverridesEnvRoot(t *testing.T) {
-	envRoot, flagRoot := t.TempDir(), t.TempDir()
-	r := run(testEnv(envRoot), "", "init", "--root", flagRoot)
-	if r.code != 0 {
-		t.Fatalf("exit code = %d; stderr:\n%s", r.code, r.stderr)
-	}
-	if got := snapshot(t, envRoot); len(got) != 0 {
-		t.Errorf("env root changed: %q", got)
-	}
-	if _, err := os.Stat(filepath.Join(flagRoot, ".adjudicate.json")); err != nil {
-		t.Errorf("flag root has no config: %v", err)
-	}
-}
-
 func TestInitUsesTheWorkingDirectoryWithoutAnExplicitRoot(t *testing.T) {
 	cwd := t.TempDir()
 	env := testEnv("")

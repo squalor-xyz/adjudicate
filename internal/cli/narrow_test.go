@@ -211,17 +211,12 @@ func TestNarrowOneRecordCanBeNarrowedByManyAndNarrowManyRecords(t *testing.T) {
 }
 
 func TestNarrowFlagPositionAndRoot(t *testing.T) {
-	root := seedNarrow(t)
-	r := run(testEnv(""), "", "narrow", "--root", root, "--scope", narrowScope, "--by", "2", "1")
-	if r.code != 0 || r.stdout != "1\n" {
-		t.Fatalf("exit %d, stdout %q, stderr %q; want exit 0 and \"1\\n\"", r.code, r.stdout, r.stderr)
-	}
 	// The scope is kept as typed, surrounding space included.
-	root2 := seedNarrow(t)
-	if r := run(testEnv(root2), "", "narrow", "1", "--by", "2", "--scope", "  padded, with <angle> & \"quotes\"  "); r.code != 0 {
+	root := seedNarrow(t)
+	if r := run(testEnv(root), "", "narrow", "1", "--by", "2", "--scope", "  padded, with <angle> & \"quotes\"  "); r.code != 0 {
 		t.Fatalf("exit %d: %s", r.code, r.stderr)
 	}
-	if got := recordByID(t, root2, 1).NarrowedBy[0].Scope; got != "  padded, with <angle> & \"quotes\"  " {
+	if got := recordByID(t, root, 1).NarrowedBy[0].Scope; got != "  padded, with <angle> & \"quotes\"  " {
 		t.Errorf("scope = %q, want it as typed", got)
 	}
 }
@@ -296,37 +291,6 @@ func TestNarrowTheSamePairTwiceFailsTheSecondTime(t *testing.T) {
 	}
 	if got := recordByID(t, root, 1).NarrowedBy; len(got) != 1 || got[0].Scope != narrowScope {
 		t.Errorf("narrowed_by = %+v, want the first link only", got)
-	}
-}
-
-func TestNarrowBadArgumentsBeatMissingInit(t *testing.T) {
-	root := t.TempDir() // no .adjudicate.json
-	before := snapshot(t, root)
-	if r := run(testEnv(root), "", "narrow", "1", "--by", "1", "--scope", "s"); r.code != 2 {
-		t.Errorf("equal IDs without init: exit %d, want 2 (usage error before the init check); stderr:\n%s", r.code, r.stderr)
-	}
-	if r := run(testEnv(root), "", "narrow", "1", "--by", "2", "--scope", " "); r.code != 2 {
-		t.Errorf("blank scope without init: exit %d, want 2; stderr:\n%s", r.code, r.stderr)
-	}
-	r := run(testEnv(root), "", "narrow", "1", "--by", "2", "--scope", "s")
-	if r.code != 1 || !strings.Contains(r.stderr, "adj init") {
-		t.Errorf("no repo: exit %d, stderr:\n%s; want exit 1 telling the user to run adj init", r.code, r.stderr)
-	}
-	if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
-		t.Errorf("tree changed: %q", after)
-	}
-}
-
-func TestNarrowHelpAndMainUsage(t *testing.T) {
-	env := testEnv(t.TempDir())
-	for _, flag := range []string{"--help", "-h"} {
-		r := run(env, "", "narrow", flag)
-		if r.code != 0 || !strings.HasPrefix(r.stdout, "usage: adj narrow OLD --by NEW --scope TEXT") || r.stderr != "" {
-			t.Errorf("narrow %s: exit %d, stdout %q, stderr %q; want exit 0 and the usage on stdout", flag, r.code, r.stdout, r.stderr)
-		}
-	}
-	if main := run(env, "", "--help").stdout; !strings.Contains(main, "adj narrow") {
-		t.Errorf("main usage does not list adj narrow:\n%s", main)
 	}
 }
 

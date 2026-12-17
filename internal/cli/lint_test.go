@@ -304,18 +304,3 @@ func TestLintHelpAndBadArguments(t *testing.T) {
 		})
 	}
 }
-
-// No repo is a failed run (exit 1), not a clean store.
-func TestLintWithoutARepo(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "lint")
-	if r.code != 1 || r.stdout != "" || !strings.Contains(r.stderr, "adj init") {
-		t.Errorf("exit %d, stdout %q, stderr %q; want exit 1, no stdout and a hint to run adj init", r.code, r.stdout, r.stderr)
-	}
-}
-
-func TestLintListedInTheMainUsage(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(r.stdout, "adj lint ") {
-		t.Errorf("main usage does not list adj lint:\n%s", r.stdout)
-	}
-}

@@ -157,19 +157,6 @@ func TestDecideStoresTypedTextAndTrimsTheOption(t *testing.T) {
 	}
 }
 
-func TestDecideBadInputBeatsMissingInit(t *testing.T) {
-	// Bad arguments are reported before the repo is looked for, as ask does.
-	root := t.TempDir()
-	before := snapshot(t, root)
-	r := run(testEnv(root), "", "decide", "1", "--why", "y")
-	if r.code != 2 {
-		t.Errorf("exit code = %d, want 2 (usage error before the init check); stderr:\n%s", r.code, r.stderr)
-	}
-	if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
-		t.Errorf("tree changed: %q", after)
-	}
-}
-
 func TestDecideRefusesBadArgumentsAndWritesNothing(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -474,88 +461,6 @@ func TestDecisionCommandsRecordDecidedByFromFlagOrEnvironment(t *testing.T) {
 					t.Errorf("records = %+v, want decided_by %q", recs, src.want)
 				}
 			})
-		}
-	}
-}
-
-func TestDecisionCommandsNeedAnInitializedRepo(t *testing.T) {
-	tests := []struct {
-		name string
-		args []string
-	}{
-		{"decide", []string{"decide", "1", "a", "--why", "w"}},
-		{"reject", []string{"reject", "1", "--why", "w"}},
-		{"withdraw", []string{"withdraw", "1", "--why", "w"}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			root := t.TempDir()
-			before := snapshot(t, root)
-			r := run(testEnv(root), "", tt.args...)
-			if r.code != 1 || !strings.Contains(r.stderr, "adj init") {
-				t.Errorf("exit code = %d, stderr = %q; want 1 and a hint to run adj init", r.code, r.stderr)
-			}
-			if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
-				t.Errorf("tree changed: %q", after)
-			}
-		})
-	}
-}
-
-func TestDecisionCommandsRootFlagNamesTheRepo(t *testing.T) {
-	tests := []struct {
-		name string
-		args []string
-	}{
-		{"decide", []string{"decide", "1", "a", "--why", "w"}},
-		{"reject", []string{"reject", "1", "--why", "w"}},
-		{"withdraw", []string{"withdraw", "1", "--why", "w"}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			root, _ := askOpen(t)
-			other := t.TempDir() // the injected default; the flag must win
-			r := run(testEnv(other), "", append(slices.Clone(tt.args), "--root", root)...)
-			if r.code != 0 {
-				t.Fatalf("exit code = %d; stderr:\n%s", r.code, r.stderr)
-			}
-			if recs := records(t, root); len(recs) != 1 || recs[0].Status == model.StatusOpen {
-				t.Errorf("records = %+v, want the one record answered", recs)
-			}
-			if got := snapshot(t, other); len(got) != 0 {
-				t.Errorf("injected root changed: %q", got)
-			}
-		})
-	}
-}
-
-func TestDecisionCommandsHelp(t *testing.T) {
-	for _, name := range []string{"decide", "reject", "withdraw"} {
-		t.Run(name, func(t *testing.T) {
-			root, _ := askOpen(t)
-			before := snapshot(t, root)
-			r := run(testEnv(root), "", name, "--help")
-			if r.code != 0 {
-				t.Errorf("exit code = %d, want 0", r.code)
-			}
-			if !strings.Contains(r.stdout, "usage: adj "+name) {
-				t.Errorf("stdout = %q, want the %s usage", r.stdout, name)
-			}
-			if r.stderr != "" {
-				t.Errorf("stderr = %q, want empty", r.stderr)
-			}
-			if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
-				t.Errorf("help changed the tree")
-			}
-		})
-	}
-}
-
-func TestUsageListsDecisionCommands(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	for _, want := range []string{"adj decide", "adj reject", "adj withdraw"} {
-		if !strings.Contains(r.stdout, want) {
-			t.Errorf("usage does not mention %q:\n%s", want, r.stdout)
 		}
 	}
 }

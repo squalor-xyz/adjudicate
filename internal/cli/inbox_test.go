@@ -201,22 +201,6 @@ func TestInboxJSONMatchesTheDocumentedExample(t *testing.T) {
 	}
 }
 
-func TestInboxHelpPrintsUsageToStdout(t *testing.T) {
-	for _, flag := range []string{"--help", "-h"} {
-		r := run(testEnv(t.TempDir()), "", "inbox", flag)
-		if r.code != 0 || !strings.Contains(r.stdout, "usage: adj inbox [--ref REF]... [--json] [--root DIR]\n       adj inbox --all [--ref REF]... [--json]\n       adj inbox -i [--ref REF]... [--by NAME] [--root DIR]\n") || r.stderr != "" {
-			t.Errorf("inbox %s: exit %d, stdout %q, stderr %q; want exit 0 and usage on stdout", flag, r.code, r.stdout, r.stderr)
-		}
-	}
-}
-
-func TestInboxListedInTheMainUsage(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(r.stdout, "adj inbox") {
-		t.Errorf("main usage does not list adj inbox:\n%s", r.stdout)
-	}
-}
-
 func TestInboxBadArgumentsAreUsageErrors(t *testing.T) {
 	root := seedInbox(t)
 	tests := []struct {
@@ -241,13 +225,6 @@ func TestInboxBadArgumentsAreUsageErrors(t *testing.T) {
 				t.Errorf("stdout = %q, want empty", r.stdout)
 			}
 		})
-	}
-}
-
-func TestInboxNeedsAnInitialisedRepo(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "inbox")
-	if r.code != 1 || !strings.Contains(r.stderr, "adj init") || r.stdout != "" {
-		t.Errorf("exit %d, stdout %q, stderr %q; want exit 1 telling the user to run adj init", r.code, r.stdout, r.stderr)
 	}
 }
 

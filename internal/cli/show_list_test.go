@@ -434,18 +434,6 @@ func TestListInvalidArgumentsAreUsageErrors(t *testing.T) {
 	}
 }
 
-func TestShowAndListNeedAnInitialisedRepo(t *testing.T) {
-	for _, args := range [][]string{{"show", "1"}, {"list"}} {
-		r := run(testEnv(t.TempDir()), "", args...)
-		if r.code != 1 {
-			t.Errorf("%v: exit code = %d, want 1; stderr:\n%s", args, r.code, r.stderr)
-		}
-		if !strings.Contains(r.stderr, "adj init") {
-			t.Errorf("%v: stderr does not say to run adj init:\n%s", args, r.stderr)
-		}
-	}
-}
-
 // TestListKeyMatchesTheKeyAsStored was added after the implementation, when the
 // mutation pass found that C91 (--key matches as typed) had no test.
 func TestListKeyMatchesTheKeyAsStored(t *testing.T) {

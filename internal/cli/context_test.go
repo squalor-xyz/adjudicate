@@ -248,18 +248,9 @@ func TestContextBadArgumentsAreUsageErrors(t *testing.T) {
 	if after := snapshot(t, root); !reflect.DeepEqual(before, after) {
 		t.Error("a usage error changed the repo")
 	}
-	// Bad arguments are reported even where there is no repo to read.
-	if r := run(testEnv(t.TempDir()), "", "context", "--format", "yaml"); r.code != 2 {
-		t.Errorf("no repo and a bad format: exit %d, want 2 before the store is looked for", r.code)
-	}
 }
 
 func TestContextFailuresExitOne(t *testing.T) {
-	// No config: exit 1 and a pointer to adj init.
-	r := run(testEnv(t.TempDir()), "", "context")
-	if r.code != 1 || !strings.Contains(r.stderr, "adj init") || r.stdout != "" {
-		t.Errorf("no repo: exit %d, stdout %q, stderr %q; want exit 1 naming adj init", r.code, r.stdout, r.stderr)
-	}
 	// A record file that cannot be read fails the command; no partial output.
 	root := seedContext(t)
 	bad := filepath.Join(root, "decisions", "0009-broken.md")
@@ -275,20 +266,11 @@ func TestContextFailuresExitOne(t *testing.T) {
 }
 
 func TestContextHelpAndMainUsage(t *testing.T) {
-	for _, flag := range []string{"--help", "-h"} {
-		r := run(testEnv(t.TempDir()), "", "context", flag)
-		if r.code != 0 || !strings.HasPrefix(r.stdout, "usage: adj context [flags]\n") || r.stderr != "" {
-			t.Errorf("context %s: exit %d, stdout %q, stderr %q; want exit 0 and usage on stdout", flag, r.code, r.stdout, r.stderr)
-		}
-	}
 	r := run(testEnv(t.TempDir()), "", "context", "--help")
 	for _, want := range []string{"--tag", "--key-prefix", "--format", "md", "json", "decided", "docs/json.md"} {
 		if !strings.Contains(r.stdout, want) {
 			t.Errorf("context usage does not mention %q:\n%s", want, r.stdout)
 		}
-	}
-	if m := run(testEnv(t.TempDir()), "", "--help"); !strings.Contains(m.stdout, "adj context") {
-		t.Errorf("main usage does not list adj context:\n%s", m.stdout)
 	}
 }
 

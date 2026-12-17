@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/adjudicate/internal/model"
 )
 
 // hasUsageLine reports whether s has a line that starts with "usage: adj".
@@ -321,5 +323,267 @@ func TestMainUsageShowsRootBeforeTheCommand(t *testing.T) {
 	want := "--root DIR may come before the\ncommand or after it, but not both. The only other flags accepted before the\ncommand are --help and -h; adj --version prints the version.\n"
 	if !strings.Contains(r.stdout, want) {
 		t.Errorf("usage does not say %q:\n%s", want, r.stdout)
+	}
+}
+
+// TestArgumentErrorsBeatMissingInit: a usage error is reported before the repo
+// is looked for (C73), so in a root with no config each bad call exits 2 and
+// writes nothing, where a missing repo would exit 1.
+// ork:passes-on-base
+func TestArgumentErrorsBeatMissingInit(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+	}{
+		{"ask with an unknown recommendation", []string{"ask", "T", "--recommend", "z"}},
+		{"decide with neither OPTION nor --text", []string{"decide", "1", "--why", "y"}},
+		{"narrow a record into itself", []string{"narrow", "1", "--by", "1", "--scope", "s"}},
+		{"narrow with a blank scope", []string{"narrow", "1", "--by", "2", "--scope", " "}},
+		{"supersede a record by itself", []string{"supersede", "1", "--by", "1"}},
+		{"context with an unknown format", []string{"context", "--format", "yaml"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir() // no .adjudicate.json
+			before := snapshot(t, root)
+			r := run(testEnv(root), "", tt.args...)
+			if r.code != 2 {
+				t.Errorf("exit code = %d, want 2 (usage error before the init check); stderr:\n%s", r.code, r.stderr)
+			}
+			if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
+				t.Errorf("tree changed: %q", after)
+			}
+		})
+	}
+}
+
+// TestRootFlagNamesTheRepo: a --root after the command names the repo that the
+// command acts on, and the injected default root stays empty.
+// ork:passes-on-base
+func TestRootFlagNamesTheRepo(t *testing.T) {
+	// openRepo is an initialised repo with one open question.
+	openRepo := func(t *testing.T) string {
+		root, _ := askOpen(t)
+		return root
+	}
+	answered := func(t *testing.T, root string, _ result) {
+		if recs := records(t, root); len(recs) != 1 || recs[0].Status == model.StatusOpen {
+			t.Errorf("records = %+v, want the one record answered", recs)
+		}
+	}
+	tests := []struct {
+		name  string
+		setup func(t *testing.T) string // makes the repo the flag names
+		args  func(root string) []string
+		check func(t *testing.T, root string, r result)
+	}{
+		{
+			name:  "ask",
+			setup: initRoot,
+			args:  func(root string) []string { return []string{"ask", "Title", "--root", root} },
+			check: func(t *testing.T, root string, _ result) {
+				if recs := records(t, root); len(recs) != 1 {
+					t.Errorf("records = %+v, want one", recs)
+				}
+			},
+		},
+		{
+			name:  "decide",
+			setup: openRepo,
+			args:  func(root string) []string { return []string{"decide", "1", "a", "--why", "w", "--root", root} },
+			check: answered,
+		},
+		{
+			name:  "reject",
+			setup: openRepo,
+			args:  func(root string) []string { return []string{"reject", "1", "--why", "w", "--root", root} },
+			check: answered,
+		},
+		{
+			name:  "withdraw",
+			setup: openRepo,
+			args:  func(root string) []string { return []string{"withdraw", "1", "--why", "w", "--root", root} },
+			check: answered,
+		},
+		{
+			name:  "supersede",
+			setup: seedSupersede,
+			args:  func(root string) []string { return []string{"supersede", "--root", root, "--by", "2", "1"} },
+			check: func(t *testing.T, root string, r result) {
+				if r.stdout != "1\n" {
+					t.Errorf("stdout = %q, want \"1\\n\"", r.stdout)
+				}
+				if got := recordByID(t, root, 1); got.Status != model.StatusSuperseded || got.SupersededBy != 2 {
+					t.Errorf("record 1 = %+v, want superseded by 2", got)
+				}
+			},
+		},
+		{
+			name:  "narrow",
+			setup: seedNarrow,
+			args: func(root string) []string {
+				return []string{"narrow", "--root", root, "--scope", "S", "--by", "2", "1"}
+			},
+			check: func(t *testing.T, root string, r result) {
+				if r.stdout != "1\n" {
+					t.Errorf("stdout = %q, want \"1\\n\"", r.stdout)
+				}
+				if got := recordByID(t, root, 1).NarrowedBy; len(got) != 1 || got[0].ID != 2 {
+					t.Errorf("narrowed_by = %+v, want one link to record 2", got)
+				}
+			},
+		},
+		{
+			name:  "contract pin",
+			setup: func(t *testing.T) string { return t.TempDir() },
+			args:  func(root string) []string { return []string{"contract", "pin", "1", "--root", root} },
+			check: func(t *testing.T, root string, _ result) {
+				if got := readConfig(t, root); got != pinnedConfig {
+					t.Errorf("config = %q, want %q", got, pinnedConfig)
+				}
+			},
+		},
+		{
+			name:  "init",
+			setup: func(t *testing.T) string { return t.TempDir() },
+			args:  func(root string) []string { return []string{"init", "--root", root} },
+			check: func(t *testing.T, root string, _ result) {
+				if _, err := os.Stat(filepath.Join(root, ".adjudicate.json")); err != nil {
+					t.Errorf("init wrote no config in the named root: %v", err)
+				}
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := tt.setup(t)
+			other := t.TempDir() // the injected default; the flag must win
+			r := run(testEnv(other), "", tt.args(root)...)
+			if r.code != 0 {
+				t.Fatalf("exit code = %d; stderr:\n%s", r.code, r.stderr)
+			}
+			tt.check(t, root, r)
+			if got := snapshot(t, other); len(got) != 0 {
+				t.Errorf("injected root changed: %q", got)
+			}
+		})
+	}
+}
+
+// TestCommandHelpExitsZero: help for each listed command exits 0, prints its
+// usage on stdout and nothing on stderr, and changes no file.
+// ork:passes-on-base
+func TestCommandHelpExitsZero(t *testing.T) {
+	const inboxSynopsis = "usage: adj inbox [--ref REF]... [--json] [--root DIR]\n" +
+		"       adj inbox --all [--ref REF]... [--json]\n" +
+		"       adj inbox -i [--ref REF]... [--by NAME] [--root DIR]\n"
+	tests := []struct {
+		name   string
+		args   []string
+		usage  string // stdout must contain it, or start with it when prefix is set
+		prefix bool
+		flag   string // stdout must also contain it, when set
+	}{
+		{"ask --help", []string{"ask", "--help"}, "usage: adj ask", false, ""},
+		{"decide --help", []string{"decide", "--help"}, "usage: adj decide", false, ""},
+		{"reject --help", []string{"reject", "--help"}, "usage: adj reject", false, ""},
+		{"withdraw --help", []string{"withdraw", "--help"}, "usage: adj withdraw", false, ""},
+		{"inbox --help", []string{"inbox", "--help"}, inboxSynopsis, true, "\n  --ref REF    only questions with this exact ref"},
+		{"inbox -h", []string{"inbox", "-h"}, inboxSynopsis, true, ""},
+		{"check --help", []string{"check", "--help"}, "usage: adj check [flags] QUERY\n", false, ""},
+		{"check -h", []string{"check", "-h"}, "usage: adj check [flags] QUERY\n", false, ""},
+		{"init -h", []string{"init", "-h"}, "usage: adj init", false, ""},
+		{"list --help", []string{"list", "--help"}, "usage: adj list", false, "--ref"},
+		{"context --help", []string{"context", "--help"}, "usage: adj context [flags]\n", true, "--ref"},
+		{"context -h", []string{"context", "-h"}, "usage: adj context [flags]\n", true, ""},
+		{"narrow --help", []string{"narrow", "--help"}, "usage: adj narrow OLD --by NEW --scope TEXT", true, ""},
+		{"narrow -h", []string{"narrow", "-h"}, "usage: adj narrow OLD --by NEW --scope TEXT", true, ""},
+		{"supersede --help", []string{"supersede", "--help"}, "usage: adj supersede OLD --by NEW", true, ""},
+		{"supersede -h", []string{"supersede", "-h"}, "usage: adj supersede OLD --by NEW", true, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root, _ := askOpen(t)
+			before := snapshot(t, root)
+			r := run(testEnv(root), "", tt.args...)
+			found := strings.Contains
+			if tt.prefix {
+				found = strings.HasPrefix
+			}
+			if r.code != 0 {
+				t.Errorf("exit code = %d, want 0; stderr:\n%s", r.code, r.stderr)
+			}
+			if !found(r.stdout, tt.usage) {
+				t.Errorf("stdout = %q, want the usage %q", r.stdout, tt.usage)
+			}
+			if tt.flag != "" && !strings.Contains(r.stdout, tt.flag) {
+				t.Errorf("stdout does not contain %q:\n%s", tt.flag, r.stdout)
+			}
+			if r.stderr != "" {
+				t.Errorf("stderr = %q, want empty", r.stderr)
+			}
+			if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
+				t.Errorf("help changed the tree")
+			}
+		})
+	}
+}
+
+// TestMainUsageListsEveryCommand: the main usage names each listed command.
+// ork:passes-on-base
+func TestMainUsageListsEveryCommand(t *testing.T) {
+	r := run(testEnv(t.TempDir()), "", "--help")
+	for _, want := range []string{
+		"adj init", "adj ask", "adj decide", "adj reject", "adj withdraw", "adj amend",
+		"adj inbox", "adj check", "adj context", "adj contract", "adj narrow", "adj supersede",
+		"adj lint ", "adj renumber ", "adj import-adr ",
+	} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("main usage does not list %q:\n%s", want, r.stdout)
+		}
+	}
+}
+
+// TestEveryStoreCommandNeedsAnInitialisedRepo: in a root with no config, each
+// store command exits 1 and says how to start, prints nothing and creates nothing.
+// ork:passes-on-base
+func TestEveryStoreCommandNeedsAnInitialisedRepo(t *testing.T) {
+	outside := t.TempDir() // the DIR for import-adr, outside the no-config root
+	tests := []struct {
+		name string
+		args []string
+		also string // stderr must contain it too, when set
+	}{
+		{"ask", []string{"ask", "Title", "--option", "a:A"}, ""},
+		{"decide", []string{"decide", "1", "a", "--why", "w"}, ""},
+		{"reject", []string{"reject", "1", "--why", "w"}, ""},
+		{"withdraw", []string{"withdraw", "1", "--why", "w"}, ""},
+		{"supersede", []string{"supersede", "1", "--by", "2"}, ""},
+		{"narrow", []string{"narrow", "1", "--by", "2", "--scope", "s"}, ""},
+		{"inbox", []string{"inbox"}, ""},
+		{"show", []string{"show", "1"}, ""},
+		{"list", []string{"list"}, ""},
+		{"lint", []string{"lint"}, ""},
+		{"renumber", []string{"renumber"}, ""},
+		{"check", []string{"check", "x"}, ""},
+		{"context", []string{"context"}, ""},
+		{"contract unpin", []string{"contract", "unpin"}, "no repo root found"},
+		{"import-adr", []string{"import-adr", outside}, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir() // no .adjudicate.json
+			before := snapshot(t, root)
+			r := run(testEnv(root), "", tt.args...)
+			if r.code != 1 || !strings.Contains(r.stderr, "adj init") || (tt.also != "" && !strings.Contains(r.stderr, tt.also)) {
+				t.Errorf("exit code = %d, want 1 and adj init on stderr (and %q when set); stderr:\n%s", r.code, tt.also, r.stderr)
+			}
+			if r.stdout != "" {
+				t.Errorf("stdout = %q, want empty", r.stdout)
+			}
+			if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
+				t.Errorf("tree changed: %q", after)
+			}
+		})
 	}
 }

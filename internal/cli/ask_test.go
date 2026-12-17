@@ -350,24 +350,6 @@ func TestAskRejectsBadInputAndWritesNothing(t *testing.T) {
 	}
 }
 
-func TestAskBeforeInitSaysRunInit(t *testing.T) {
-	// An explicit root with no config: nothing is discovered or created.
-	root := t.TempDir()
-	r := run(testEnv(root), "", "ask", "Title", "--option", "a:A")
-	if r.code != 1 {
-		t.Errorf("exit code = %d, want 1", r.code)
-	}
-	if !strings.Contains(r.stderr, "adj init") {
-		t.Errorf("stderr does not tell the user to run adj init:\n%s", r.stderr)
-	}
-	if r.stdout != "" {
-		t.Errorf("stdout = %q, want empty", r.stdout)
-	}
-	if got := snapshot(t, root); len(got) != 0 {
-		t.Errorf("ask before init created %q", got)
-	}
-}
-
 func TestAskTreatsAConfigDirectoryAsNotInitialized(t *testing.T) {
 	root := t.TempDir()
 	if err := os.Mkdir(filepath.Join(root, ".adjudicate.json"), 0o755); err != nil {
@@ -380,14 +362,6 @@ func TestAskTreatsAConfigDirectoryAsNotInitialized(t *testing.T) {
 	}
 	if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
 		t.Errorf("tree changed: %q", after)
-	}
-}
-
-func TestAskBadInputBeatsMissingInit(t *testing.T) {
-	root := t.TempDir()
-	r := run(testEnv(root), "", "ask", "T", "--recommend", "z")
-	if r.code != 2 {
-		t.Errorf("exit code = %d, want 2 (usage error before the init check)", r.code)
 	}
 }
 
@@ -446,21 +420,6 @@ func TestAskNeverSearchesAboveStop(t *testing.T) {
 	}
 }
 
-func TestAskRootFlagNamesTheRepo(t *testing.T) {
-	root := initRoot(t)
-	other := t.TempDir() // the injected default; the flag must win
-	r := run(testEnv(other), "", "ask", "Title", "--root", root)
-	if r.code != 0 {
-		t.Fatalf("exit code = %d; stderr:\n%s", r.code, r.stderr)
-	}
-	if recs := records(t, root); len(recs) != 1 {
-		t.Errorf("records = %+v, want one", recs)
-	}
-	if got := snapshot(t, other); len(got) != 0 {
-		t.Errorf("injected root changed: %q", got)
-	}
-}
-
 func TestAskUsesTheConfiguredStore(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, ".adjudicate.json"), []byte(`{"store": "log/adr"}`), 0o644); err != nil {
@@ -471,32 +430,5 @@ func TestAskUsesTheConfiguredStore(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "log", "adr", "0001-where.md")); err != nil {
 		t.Error(err)
-	}
-}
-
-func TestAskHelp(t *testing.T) {
-	root := initRoot(t)
-	before := snapshot(t, root)
-	r := run(testEnv(root), "", "ask", "--help")
-	if r.code != 0 {
-		t.Errorf("exit code = %d, want 0", r.code)
-	}
-	if !strings.Contains(r.stdout, "usage: adj ask") {
-		t.Errorf("stdout = %q, want the ask usage", r.stdout)
-	}
-	if r.stderr != "" {
-		t.Errorf("stderr = %q, want empty", r.stderr)
-	}
-	if after := snapshot(t, root); !reflect.DeepEqual(after, before) {
-		t.Errorf("help changed the tree")
-	}
-}
-
-func TestUsageListsInitAndAsk(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	for _, want := range []string{"adj init", "adj ask"} {
-		if !strings.Contains(r.stdout, want) {
-			t.Errorf("usage does not mention %q:\n%s", want, r.stdout)
-		}
 	}
 }

@@ -289,15 +289,6 @@ func TestCheckQueryAfterFlagsAndAfterDoubleDash(t *testing.T) {
 	}
 }
 
-func TestCheckHelpPrintsUsageToStdout(t *testing.T) {
-	for _, flag := range []string{"--help", "-h"} {
-		r := run(testEnv(t.TempDir()), "", "check", flag)
-		if r.code != 0 || !strings.Contains(r.stdout, "usage: adj check [flags] QUERY\n") || r.stderr != "" {
-			t.Errorf("check %s: exit %d, stdout %q, stderr %q; want exit 0 and usage on stdout", flag, r.code, r.stdout, r.stderr)
-		}
-	}
-}
-
 func TestCheckUsageNamesTheExitCodes(t *testing.T) {
 	r := run(testEnv(t.TempDir()), "", "check", "--help")
 	for _, want := range []string{"exit 0", "exit 1", "exit 2", "not found", "\n  closed ", "one\nsubstring", "superseded_by"} {
@@ -314,13 +305,6 @@ func TestCheckUsageNamesRefsAmongTheSearchedFields(t *testing.T) {
 	flat := strings.Join(strings.Fields(r.stdout), " ")
 	if want := "title, key, tags, refs and decision text"; !strings.Contains(flat, want) {
 		t.Errorf("check usage does not say it searches %q:\n%s", want, r.stdout)
-	}
-}
-
-func TestCheckListedInTheMainUsage(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "--help")
-	if !strings.Contains(r.stdout, "adj check") {
-		t.Errorf("main usage does not list adj check:\n%s", r.stdout)
 	}
 }
 
@@ -361,13 +345,6 @@ func TestCheckBlankQueryIsAUsageErrorEvenWithoutARepo(t *testing.T) {
 	r := run(testEnv(t.TempDir()), "", "check", " ")
 	if r.code != 2 || !strings.Contains(r.stderr, "blank") || strings.Contains(r.stderr, "run `adj init`") {
 		t.Errorf("exit %d, stderr %q; want exit 2 for a blank query, not the missing-repo error", r.code, r.stderr)
-	}
-}
-
-func TestCheckNeedsAnInitialisedRepo(t *testing.T) {
-	r := run(testEnv(t.TempDir()), "", "check", "x")
-	if r.code != 1 || !strings.Contains(r.stderr, "adj init") || r.stdout != "" {
-		t.Errorf("exit %d, stdout %q, stderr %q; want exit 1 telling the user to run adj init", r.code, r.stdout, r.stderr)
 	}
 }
 
