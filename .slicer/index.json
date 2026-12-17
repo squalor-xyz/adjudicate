@@ -4441,7 +4441,7 @@
       "id": "S64",
       "title": "Cut tests: lint, adr, query, userconfig, contract and cmd/adj",
       "short_title": "Cut tests: lint, adr, query, userconfig, contract and cmd/adj",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4486,6 +4486,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "71849ba7-0597-4b8f-a046-0e5910a4bb45",
+          "kind": "",
+          "text": "**2026-12-17** — Removed the two query search tests, the query ref-filter test and the two contract tests; the covering CLI and contract tests pass and go red under mutation of the removed behaviour; full suite green (625 passed).",
+          "created_at": "2026-12-17T01:19:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -4505,7 +4519,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

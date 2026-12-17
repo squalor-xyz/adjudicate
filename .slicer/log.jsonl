@@ -1297,3 +1297,6 @@
 {"when": "2026-12-17T00:45:27Z", "item": "S65", "action": "status", "from": "started", "to": "done", "note": "The contract unpin row of TestEveryStoreCommandNeedsAnInitialisedRepo now checks the adj init hint on stderr as well as no repo root found, and dropping the hint at contract.go:65 turns that row red; go test ./... passes with 630 tests and vet and gofmt are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-17T01:03:51Z", "item": "S64", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-17T01:03:52Z", "item": "S64", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T01:14:59Z", "item": "S64", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-17T01:19:11Z", "item": "S64", "action": "note", "from": "", "to": "", "note": "Removed the two query search tests, the query ref-filter tes", "by": "Jon Robbins"}
+{"when": "2026-12-17T01:19:11Z", "item": "S64", "action": "status", "from": "started", "to": "done", "note": "Removed the two query search tests, the query ref-filter test and the two contract tests; the covering CLI and contract tests pass and go red under mutation of the removed behaviour; full suite green (625 passed).", "by": "Jon Robbins"}
