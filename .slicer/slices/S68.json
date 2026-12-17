@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the reviewer in round 1 of ork run ork-20261216-220057-5e61b236 for S63 (discovered from S63):\n\nCorrect the stale golden-file comment in internal/cli/context_test.go\n`internal/cli/context_test.go:144-145` says the golden files are shared with the render tests, \"which build the same four records by hand\". After this slice no render test reads those files or builds those records. Step 8 keeps the file out of S63. S65 edits `context_test.go`, but its text does not mention this comment, so the fix could be added there. Note text: \"Reword the comment above TestContextOutputMatchesTheGoldenFiles: the golden files live in internal/render/testdata and only this test reads them.\"\nImportance: 1\nUrgency: 1\nEffort: 1"
+      "body": "The comment above TestContextOutputMatchesTheGoldenFiles in `internal/cli/context_test.go:144-145` says the golden files are shared with the render tests, which build the same four records by hand. That is no longer true: nothing under `internal/render` refers to testdata, and the only read of context.md and context.json found by searching for their names is in this test (`internal/cli/context_test.go:159`). The comment would send a reader looking for a second user of these files that does not exist.\n\nThe reviewer of S63 raised this in round 1 (discovered from S63)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/context_test.go:144-145`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/context_test.go`, replace the two comment lines above TestContextOutputMatchesTheGoldenFiles with a comment that says the golden files live in internal/render/testdata and only this test reads them.\n2. Change nothing else. The golden files stay where they are, and the comment on seedContext that names them is still correct."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the comment above the golden-file test says the files live in internal/render/testdata and that only this test reads them, and no code changes.\n\n- `go -C DIR test -run TestContextOutputMatchesTheGoldenFiles ./internal/cli` exits 0.\n- `git -C DIR diff --stat -- cmd internal` lists only the context test file in internal/cli, while the change is uncommitted.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0.\n\n- [HUMAN CHECK] Read the diff of the context test file: only comment lines above TestContextOutputMatchesTheGoldenFiles changed, and they no longer mention render tests building records by hand."
     },
     {
       "heading": "Git",
