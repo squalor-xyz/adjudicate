@@ -22,7 +22,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "None: this child only removes or merges tests. Each cut's behaviour stays verified by the covering test named in Implement."
+      "body": "No test fails first: this child changes no non-test code and only removes tests, so it adds no new test. The tests below already pass on the base, are not edited, and must still pass because they cover what the cuts remove.\n\n- `TestSearch` (`internal/query/search_test.go`): each query gives the expected outcome and record IDs, including the case where only open records match.\n- `TestCheckTextStartsWithTheResult` (`internal/cli/check_test.go`): the text output of check starts with the result word (decided, open, closed or not found), followed by the matching records.\n- `TestRefFilters` (`internal/cli/list_test.go`): list and context keep a record only when it has every given ref, matched exactly, with case and surrounding spaces significant.\n- `TestContractPrintsTheBuiltInVersion` (`internal/cli/contract_test.go`): contract prints adj-json v1, and its JSON form carries version 1.\n- `TestAPinForAnotherContractRefusesTheJSONCommands` (`internal/cli/contract_guard_test.go`): a refusal for another pin names both versions and both ways out.\n- `TestLintWarnsAboutAPinForAnotherContract` (`internal/cli/contract_guard_test.go`): lint prints the whole pin warning text.\n- `TestCheckRefusesOnlyAPinThatDiffers` (`internal/contract/contract_test.go`): only a pin that differs from the built-in version is refused, with an error that matches ErrMismatch."
     },
     {
       "heading": "Implement",
