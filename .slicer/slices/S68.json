@@ -1,0 +1,39 @@
+{
+  "id": "S68",
+  "title": "Correct the stale golden-file comment in internal/cli/context_test.go",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261216-220057-5e61b236 for S63 (discovered from S63):\n\nCorrect the stale golden-file comment in internal/cli/context_test.go\n`internal/cli/context_test.go:144-145` says the golden files are shared with the render tests, \"which build the same four records by hand\". After this slice no render test reads those files or builds those records. Step 8 keeps the file out of S63. S65 edits `context_test.go`, but its text does not mention this comment, so the fix could be added there. Note text: \"Reword the comment above TestContextOutputMatchesTheGoldenFiles: the golden files live in internal/render/testdata and only this test reads them.\"\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
