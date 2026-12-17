@@ -4656,7 +4656,7 @@
       "id": "S68",
       "title": "Correct the stale golden-file comment in internal/cli/context_test.go",
       "short_title": "Correct the stale golden-file comment in internal/cli/context_test.go",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -4666,6 +4666,34 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T05:18:40Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2fe78ec6-8403-4355-bafe-0830be165ce6",
+          "kind": "",
+          "text": "**2026-12-17** — Human checks at approval (S68):\n- later: Read the diff of the context test file: only comment lines above TestContextOutputMatchesTheGoldenFiles changed, and they no longer mention render tests building records by hand.",
+          "created_at": "2026-12-17T06:28:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "151fc26a-1dde-4de9-9b37-e2f856f38586",
+          "kind": "",
+          "text": "**2026-12-17** — Replaced the stale golden-file comment above TestContextOutputMatchesTheGoldenFiles so it says the files live in internal/render/testdata and only this test reads them; no code changed.",
+          "created_at": "2026-12-17T06:28:36Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -4692,7 +4720,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

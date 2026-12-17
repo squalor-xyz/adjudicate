@@ -141,8 +141,7 @@ func TestContextFilters(t *testing.T) {
 	}
 }
 
-// The golden files are shared with the render tests, which build the same four
-// records by hand.
+// The golden files live in internal/render/testdata; only this test reads them.
 func TestContextOutputMatchesTheGoldenFiles(t *testing.T) {
 	root := seedContext(t)
 	tests := []struct {
