@@ -1312,3 +1312,4 @@
 {"when": "2026-12-17T06:28:36Z", "item": "S68", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S68):", "by": "Jon Robbins"}
 {"when": "2026-12-17T06:28:36Z", "item": "S68", "action": "note", "from": "", "to": "", "note": "Replaced the stale golden-file comment above TestContextOutp", "by": "Jon Robbins"}
 {"when": "2026-12-17T06:28:36Z", "item": "S68", "action": "status", "from": "started", "to": "done", "note": "Replaced the stale golden-file comment above TestContextOutputMatchesTheGoldenFiles so it says the files live in internal/render/testdata and only this test reads them; no code changed.", "by": "Jon Robbins"}
+{"when": "2026-12-27T16:13:03Z", "item": "S67", "action": "retire", "from": "open", "to": "retired", "note": "Main CI is green: the last 3 runs on main passed (49992279075, 49984102042, 49979174613; 2026-12-17), after this 2026-12-16 failure (run 49903850165). Retired by spec-ahead worker 2026-12-27."}

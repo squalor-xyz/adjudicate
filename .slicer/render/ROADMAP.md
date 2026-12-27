@@ -1104,7 +1104,7 @@ PENDING OWNER CONFIRMATION - not decided. Source: Dependency/licensing notes (ma
 
 *Retired: Owner decided 2026-10-15: see decision C31 (GPL-3.0-or-later)..*
 
-68 items · — 1 · done 61 · later 3 · retired 3
+68 items · done 61 · later 3 · retired 4
 
 Release 1.0
 
@@ -1130,7 +1130,7 @@ Release 1.0
 | 13 | [S48](slices/S48.md) | userconfig Save safety | S | 1 | userconfig | S38 review lows (2026-10-18), formerly in S40 | later |
 | 14 | [S49](slices/S49.md) | Lock release at process death test | S | 1 | store | S36 and S37 reviews (2026-10-18), formerly in S40 | later |
 | 15 | [S66](slices/S66.md) | go: allow `go tool cover -func` in the implementer's allowed forms, or name it as ork-only in the brief |  | - |  | Tracked in ork as S2025 (adj 27). · discovered from S60 | retired |
-| 16 | S67 | CI failed: CI on 443c4ce |  | - |  |  | — |
+| 16 | S67 | CI failed: CI on 443c4ce |  | - |  | Main CI is green: the last 3 runs on main passed (49992279075, 49984102042, 49979174613; 2026-12-17), after this 2026-12-16 failure (run 49903850165). Retired by spec-ahead worker 2026-12-27. | retired |
 
 ---
 

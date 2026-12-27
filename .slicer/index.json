@@ -4613,7 +4613,7 @@
       "id": "S67",
       "title": "CI failed: CI on 443c4ce",
       "short_title": "CI failed: CI on 443c4ce",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [
@@ -4645,7 +4645,7 @@
         "key": "ci-49903850165",
         "pass": "",
         "group": "",
-        "reason": "",
+        "reason": "Main CI is green: the last 3 runs on main passed (49992279075, 49984102042, 49979174613; 2026-12-17), after this 2026-12-16 failure (run 49903850165). Retired by spec-ahead worker 2026-12-27.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
