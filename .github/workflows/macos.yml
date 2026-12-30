@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Weekly, on a release tag and on demand: GitHub often has no Mac free, which
+# turned pushes red without a test failure (owner 2026-12-30).
+name: macOS
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-macos:
+    # The ID lock (syscall.Flock) is built for darwin as well as linux.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: go test
+        run: go test ./...

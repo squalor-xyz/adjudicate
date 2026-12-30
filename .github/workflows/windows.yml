@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Tracking-only commits run on Linux alone (owner 2026-12-30).
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.slicer/**', 'decisions/**']
+  pull_request:
+    paths-ignore: ['.slicer/**', 'decisions/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-windows:
+    # The ID lock (LockFileEx) is built for Windows; plain go, as on macOS.
+    runs-on: windows-latest
+    steps:
+      # .gitattributes keeps LF line endings in the checkout.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test ./...

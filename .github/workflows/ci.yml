@@ -37,28 +37,3 @@ jobs:
         run: |
           go build -o "$RUNNER_TEMP/adj" ./cmd/adj
           "$RUNNER_TEMP/adj" lint
-
-  test-macos:
-    # The ID lock (syscall.Flock) is built for darwin as well as linux.
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: go test
-        run: go test ./...
-
-  test-windows:
-    # The ID lock (LockFileEx) is built for Windows; plain go, as on macOS.
-    runs-on: windows-latest
-    steps:
-      # .gitattributes keeps LF line endings in the checkout.
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: go vet
-        run: go vet ./...
-      - name: go test
-        run: go test ./...

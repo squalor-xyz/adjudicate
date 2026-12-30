@@ -99,8 +99,9 @@ library only.
   expect; the CRLF fixtures in `internal/model/testdata/malformed` and
   `internal/adr/testdata/nygard/*crlf*.md`, and the PNG, are exempt.
 - `.github/workflows/ci.yml`: CI on each push to `main` and each pull request
-  (the checks below plus `adj lint` on `decisions/`, and `go test` on macOS,
-  and `go vet` and `go test` on Windows).
+  (the checks below plus `adj lint` on `decisions/`). `windows.yml` runs
+  `go vet` and `go test` on Windows unless only `.slicer/` or `decisions/`
+  changed; `macos.yml` runs `go test` on macOS weekly, on a tag and on demand.
   `.github/workflows/release.yml`: on a `v*` tag, the same checks, then eight
   archives (linux, darwin, freebsd as tar.gz and windows as zip holding
   `adj.exe`, each on amd64 and arm64, plain `go build` with `versionOverride`

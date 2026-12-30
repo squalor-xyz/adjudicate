@@ -717,8 +717,9 @@ older command does.
 
 CI (`.github/workflows/ci.yml`) runs `go vet`, `gofmt`, `go test` and `adj
 lint` on this repo's own `decisions/` for every push to `main` and every pull
-request. It also runs `go test` on macOS and `go vet` and `go test` on
-Windows. Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: the same
+request. `windows.yml` runs `go vet` and `go test` on Windows unless only
+`.slicer/` or `decisions/` changed, and `macos.yml` runs `go test` on macOS
+weekly, on a release tag and on demand. Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`: the same
 checks, then a build for each system and architecture above with the version
 set from the tag, and a GitHub release with the archives, `SHA256SUMS`, and
 the `## X.Y.Z` section of [CHANGELOG.md](CHANGELOG.md) as its notes. The

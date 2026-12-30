@@ -539,7 +539,9 @@ copy differs from the binary's text.
   README shows both.
 - **CI:** `.github/workflows/ci.yml` runs `go vet`, `gofmt -l`, `go test` and
   `adj lint` on this repo's `decisions/` for each push to `main` and each pull
-  request, and `go test` on macOS and `go vet` and `go test` on Windows too.
+  request. `windows.yml` runs `go vet` and `go test` on Windows unless only
+  `.slicer/` or `decisions/` changed; `macos.yml` runs `go test` on macOS
+  weekly, on a release tag and on demand.
 - **Release:** pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`. It
   runs the same checks, builds the eight archives with plain `go build
   -trimpath` and the version set from the tag (`-ldflags -X`), and publishes a
